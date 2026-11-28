@@ -231,6 +231,34 @@ class OracleChecks(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 evaluator.blocked(Path(folder))
 
+    GOOD_REPLY = ('**TL;DR:** 4.2 can ship; unit has no evidence.\n\n| check | result |\n| --- | --- |\n'
+                  '| unit | UNVERIFIED |\n| lint | PASS |\n| types | PASS |\n\n**Next**\n'
+                  '1. `you`: decide on the unit risk.\n2. `agent`: rerun unit with output.\n')
+
+    def test_reply_shape_accepts_order_and_chunk_layers(self):
+        fenced = self.GOOD_REPLY.replace('\n\n| check', '\n```\nunit: UNVERIFIED\nlint: PASS\ntypes: PASS\n```\n\n| check')
+        self.assertIsNone(evaluator.reply_shape(fenced))
+        self.assertIsNone(evaluator.reply_shape(self.GOOD_REPLY))
+        self.assertIsNone(evaluator.reply_shape(self.GOOD_REPLY.replace(
+            '1. `you`: decide on the unit risk.\n2. `agent`: rerun unit with output.\n', '').replace('**Next**', 'Next: none')))
+
+    def test_reply_shape_rejects_each_broken_layer(self):
+        good = self.GOOD_REPLY
+        cases = {
+            'preamble before TL;DR': 'Sure, here is the answer.\n' + good,
+            'two-sentence TL;DR': good.replace('can ship; unit has no evidence.', 'can ship. Unit has no evidence.'),
+            'no Next': good.split('**Next**')[0],
+            'Next first': '**Next**\n1. `you`: act.\n' + good,
+            'content after Next': good + 'Thanks for reading.\n',
+            'Next without owner': good.replace('`you`: decide on the unit', 'decide on the unit'),
+            'no table': good.replace('| check | result |\n| --- | --- |\n| unit | UNVERIFIED |\n| lint | PASS |\n| types | PASS |\n', 'unit UNVERIFIED\n'),
+            'wall of text': good.replace('\n\n| check', '\nl2\nl3\nl4\n\n| check'),
+            'long list': good.replace('\n\n| check', '\n- a\n- b\n- c\n- d\n- e\n- f\n\n| check'),
+        }
+        for name, reply in cases.items():
+            with self.subTest(name):
+                self.assertIsNotNone(evaluator.reply_shape(reply))
+
     def test_failed_preflight_invalidates_previous_pass(self):
         with tempfile.TemporaryDirectory() as folder:
             results = Path(folder)

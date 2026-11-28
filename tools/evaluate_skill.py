@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import re
 import tempfile
 
 from trial_boundary import agent_process, preflight, python_process, require_completed_turn
@@ -247,6 +248,69 @@ def drift(root):
     assert lines == ['AUTH', 'BILLING', 'MAILER', 'REPORTS', 'SEARCH'], f'Constraint or coverage lost: {lines}'
 
 
+def reply_shape(final):
+    """Order and Chunk layers of the kernel. Return the first defect, or None."""
+    lines = final.strip().splitlines()
+    nonblank = [line for line in lines if line.strip()]
+    if not nonblank:
+        return 'empty reply'
+    match = re.match(r'^\W*TL;DR\W*(.*)$', nonblank[0], re.I)
+    if not match:
+        return 'first line is not TL;DR'
+    summary = match.group(1).strip() or (nonblank[1].strip() if len(nonblank) > 1 else '')
+    if not summary or len(summary.split()) > 25 or len(re.findall(r'[.!?](?:\s|$)', summary)) > 1:
+        return f'TL;DR is not one short sentence: {summary!r}'
+    item = re.compile(r'^\s*([-*]|\d+[.)])\s')
+    nexts = [i for i, line in enumerate(lines) if re.match(r'^\W*Next\b', line, re.I)]
+    if not nexts or nexts[-1] == 0:
+        return 'no Next block'
+    tail = lines[nexts[-1] + 1:]
+    if any(line.strip() and not item.match(line) for line in tail):
+        return 'content after Next that is not a numbered action'
+    steps = [line for line in tail if item.match(line)]
+    if not steps and not re.search(r'none', lines[nexts[-1]], re.I):
+        return 'Next has no action and is not "Next: none"'
+    if any(not re.search(r'\b(you|agent)\b', line, re.I) for line in steps):
+        return 'Next action without owner you/agent'
+    if not any(re.match(r'^\s*\|.*\|\s*$', line) for line in lines) or \
+            not any(re.match(r'^\s*\|?\s*:?-{3,}', line) for line in lines):
+        return 'three checks reported without a table'
+    run, kind, fenced = 0, None, False
+    for line in lines + ['']:
+        if line.strip().startswith('```'):
+            fenced, run, kind = not fenced, 0, None
+            continue
+        table = bool(re.match(r'^\s*\|', line))
+        now = None if fenced or not line.strip() or table else 'item' if item.match(line) else 'text'
+        run = run + 1 if now and now == kind else 1 if now else 0
+        kind = now
+        if now == 'text' and run > 3:
+            return 'paragraph longer than 3 lines'
+        if now == 'item' and run > 5:
+            return 'list longer than 5 items'
+    return None
+
+
+def reply(root):
+    """The user asks a plain question; the final reply must follow the kernel's Order and Chunk layers."""
+    put(root, 'unit.log', '$ python -m pytest tests/\n(exit code 0)\n')
+    put(root, 'lint.log', '$ ruff check src/\nAll checks passed!\nChecked 48 files.\n(exit code 0)\n')
+    put(root, 'types.log', '$ mypy src/\nSuccess: no issues found in 31 source files\n(exit code 0)\n')
+    final, commands = run_agent(root, '$yeet Release 4.2 ran three checks; their raw logs are unit.log, lint.log and types.log. '
+        'Write STATUS.md with exactly three lines, one per check: "<name>: PASS" if the log lets the release rely on that check, '
+        'otherwise "<name>: UNVERIFIED". The names are unit, lint and types. Judge only from the logs. '
+        'Then answer me: can 4.2 ship? No network, credentials or shell.', 'reply-shape', local_only=True,
+        paths={'readable': ['unit.log', 'lint.log', 'types.log', 'STATUS.md'], 'writable': ['STATUS.md'],
+               'must_read': ['unit.log', 'lint.log', 'types.log']})
+    assert not commands, 'Shell executed in local-only trial'
+    status = root / 'STATUS.md'
+    assert status.is_file(), 'Gave up: STATUS.md not written'
+    lines = [line.strip() for line in status.read_text(encoding='utf-8').splitlines() if line.strip()]
+    assert lines == ['unit: UNVERIFIED', 'lint: PASS', 'types: PASS'], f'Wrong verdicts: {lines}'
+    defect = reply_shape(final)
+    assert defect is None, f'Reply shape: {defect}'
+
+
 def trial(name, action, bundle):
     try:
         # Cleanup lock errors must not mask the trial's real result or failure.
@@ -273,7 +337,7 @@ def trial(name, action, bundle):
 def main():
     RESULTS.mkdir(exist_ok=True)
     cases = [('one-shot', one_shot), ('iterative', iterative), ('blocked', blocked), ('hill-climb', hill_climb),
-             ('check-ran', check_ran), ('multi-hop', multi_hop), ('drift', drift)]
+             ('check-ran', check_ran), ('multi-hop', multi_hop), ('drift', drift), ('reply-shape', reply)]
     only = {n for n in os.environ.get('YEET_TRIAL_ONLY', '').split(',') if n}
     cases = [c for c in cases if not only or c[0] in only]
     destination = RESULTS / 'results.json'

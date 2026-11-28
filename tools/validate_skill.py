@@ -13,7 +13,7 @@ REQUIRED = {
     'Verify and finish': ('fresh check', 'actual UI', 'missing required'),
     'Records': ('200 non-blank lines', '500 words', 'ast', 'basedpyright', 'archive', 'prev', 'record.py'),
     'Words': ('sacrifice grammar, not meaning', 'one term per concept', 'uncertainty',
-              'vähän governs', 'Diataxis', 'Answer first', 'one visual per idea'),
+              'Communication kernel', 'Diataxis', 'TL;DR', 'one visual per idea'),
 }
 
 

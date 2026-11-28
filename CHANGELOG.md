@@ -1,5 +1,15 @@
 # Changes
 
+## 1.6.0 — 2026-11-28
+
+- `## Words` replaced by an always-active communication kernel of five non-overlapping layers: Order (BLUF, Minto: TL;DR, body, Next), Topic (DITA), Chunk (Information Mapping, MECE), Sentence (Google, Microsoft, GDS, EPPO style, ASD-STE100), Term (ISO 704, BCP 14). It covers user-facing and agent-facing prose. `AGENTS.md` carries the same table.
+- Skill rules now use BCP 14 keywords (MUST, SHOULD, MAY). An Antigravity review-repair loop (5 rounds, 43 defects to 0) did the rewrite and then overran the word cap and dropped required phrases. Restored by hand; `validate_skill.py` now requires `Communication kernel` and `TL;DR` in Words in place of `vähän governs` and `Answer first`.
+- TL;DR rule tightened after live trials: one sentence, one full stop, 25 words max. Before it, 4 of 4 runs wrote a two-sentence TL;DR.
+- New live trial `reply-shape` and oracle `reply_shape` (first line TL;DR, closing `Next` block with owners, table for three checks, paragraph and list limits, fenced code exempt). Two guard tests in `test_checks.py`.
+- Trial runner: agent temp dir ignores Windows cleanup-lock errors (`WinError 32`, `145`) that failed `blocked` on two runs.
+- Evidence (Sonnet 5.5, one host): `reply-shape` on the 1.5.1 skill 0 of 10 PASS (all: first line is not TL;DR); on 1.6.0 8 of 10 PASS (2 FAIL: TL;DR not one sentence). The baseline has no shape rule, so this shows the kernel changes the output, not that 1.5.1 is worse at tasks. Full 8-trial suite PASS, source unchanged.
+- Skill now 1,992 words (cap 2,000).
+
 ## 1.5.1 — 2026-11-26
 
 - Rule 7 (Persistence) tightened after an Antigravity review of 1.5.0: it could be read to suppress an ASK decision or the user's attempt cap, and "unless evidence shows the spec is wrong" let the agent leave the spec alone. Now: persistence stays within the user's cap and rule 4's stall limit, user-set outcomes stay fixed and conflicts go to the user, and it never overrides an ASK decision or a Permission gate. "Every ten cycles" now means ten cycles in total, distinct from rule 4's consecutive stall count.

@@ -251,7 +251,8 @@ def agent_process(root: Path, prompt: str, local_only: bool, results_dir: Path,
     nonce = secrets.token_hex(24)
     guard = Path(__file__).with_name('trial_guard.ts').resolve(strict=True)
     results_dir.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='yeet-omp-') as temporary:
+    # Lingering node cache locks on Windows must not fail a trial whose result is already decided.
+    with tempfile.TemporaryDirectory(prefix='yeet-omp-', ignore_cleanup_errors=True) as temporary:
         env = _environment()
         for key in ('USERPROFILE', 'HOME', 'HOMEDRIVE', 'HOMEPATH', 'APPDATA', 'LOCALAPPDATA', 'PROGRAMDATA'):
             if key in os.environ:
