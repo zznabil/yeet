@@ -1,5 +1,25 @@
 # Changes
 
+## 1.6.1 — 2026-11-29
+
+- Kept: the five-layer `## Words` kernel. TL;DR rule: one sentence, one full stop, 25 words max; a reason may follow after a comma. Sentence limit: 25 words.
+- Reverted: the BCP 14 rewrite of Contract, Act, Permission, Verify and Records returns to 1.5.1 wording, plus two pointers to the kernel. Why: on OMP, `hill-climb` passed 3 of 10 on 1.6.0, against 10 of 10 on 1.5.1 and on 1.5.1 rules plus the kernel. agy and Claude Code runs did not reproduce this.
+- Trial harness: OMP and `trial_guard.ts` removed. The trialed agent is agy (`trial_agy.py`) or Claude Code (`trial_claude.py`), chosen with `YEET_TRIAL_AGENT`. `results.json` records `agent` and `model`.
+- Review fixes (Claude reviewer, 15 findings): tighter command audit, sandbox preflight, unfinished-call check, tighter `reply_shape`, path resolution, dead OMP code removed. Follow-up: agy `update_steps` allowed; the trial prompt forbids `;` and `&&`.
+- Open: the command audit still accepts commands joined by `&` or a newline.
+- Skill now 1,888 words (cap 2,000).
+
+Evidence: full 8-trial suites, 2026-11-29, one host.
+
+| Agent and model | Suites | Trials passed |
+| :--- | :--- | :--- |
+| Claude Code, `claude-sonnet-5-5` medium | 2 | 16 of 16 |
+| agy, `claude-sonnet-5-5-medium` | 1 | 7 of 8 (`iterative`: forbidden command) |
+| agy, `gemini-4-hydrogen-high` | 1 | 8 of 8 |
+| agy, `gemini-4-neon-high` | 1 | 8 of 8 |
+
+Argon was stopped to save quota; carbon and flash were not run. See [`tools/TRIALS.md`](tools/TRIALS.md).
+
 ## 1.6.0 — 2026-11-28
 
 - `## Words` replaced by an always-active communication kernel of five non-overlapping layers: Order (BLUF, Minto: TL;DR, body, Next), Topic (DITA), Chunk (Information Mapping, MECE), Sentence (Google, Microsoft, GDS, EPPO style, ASD-STE100), Term (ISO 704, BCP 14). It covers user-facing and agent-facing prose. `AGENTS.md` carries the same table.

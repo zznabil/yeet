@@ -1,10 +1,85 @@
 # Agent trials
 
-Run `python tools/evaluate_skill.py` on Windows with stored OMP authentication, `anthropic/claude-sonnet-5-5` (override with `YEET_TRIAL_MODEL`; list models with `omp models`) and Codex CLI native MXC support. No installs or global permission changes. Missing confinement fails preflight; no unsandboxed fallback.
+**TL;DR:** The 1.6.1 skill passed four of five full suites on 2026-11-29, and agy with Sonnet 5.5 failed `iterative`.
 
-Each trial uses a fresh directory and frozen skill copy. Before prompting OMP, the runner verifies its tool guard. Only exact-path file tools and fixed fixture checks are permitted; other tools, MCP devices, shell, moves and nonlocal paths are blocked before execution. Checks and external oracles run in native MXC: workspace access, Python runtime read access, outside-path denial and network disabled. Preflight must prove allowed access and denied sibling read/write/network. Child processes receive minimal environment variables and temporary sandbox state, not provider credentials.
+## Run a suite
 
-OMP loads no global skills, rules, extensions or project context beyond the explicit trial guard. Each agent has a 600-second limit. Traces, artefacts and source fingerprints go to ignored `trial-results/`. `results.json` starts `RUNNING`/`UNRUN`; interpreter, setup or preflight failure publishes `FAIL`, replacing old success. Exit 0 requires all outcomes, fresh checks, a completed RPC turn with terminal result text, and unchanged source. This evaluates constrained tools, not arbitrary host safety.
+1. Sign in to the agent under test. Install Codex CLI with native MXC support for the oracle checks.
+2. Set `YEET_TRIAL_AGENT` to `agy` (default) or `claude`. Optionally set `YEET_TRIAL_MODEL`.
+3. Run `python tools/evaluate_skill.py` on Windows. Run one suite at a time.
+
+`YEET_TRIAL_ONLY=hill-climb` runs one trial. No installs or global permission changes. A failed preflight stops the suite.
+
+## Agents
+
+The trialed agent is never OMP. A reviewer or colleague agent MUST differ from the agent under test.
+
+| Item | `agy` (Antigravity) | `claude` (Claude Code) |
+| :--- | :--- | :--- |
+| Default model | `gemini-4-hydrogen-high` | `claude-sonnet-5-5`, effort `medium` (`YEET_TRIAL_EFFORT`) |
+| Fresh state | Home, temp, AppData, settings file | Home, temp, config holding only the copied login |
+| Refused | Web, MCP; every command in no-shell trials | MCP, skills, user settings; no shell tool in no-shell trials |
+| Coding shell | agy terminal sandbox | Four allow-listed `python <file>` commands |
+| Preflight, each suite | Outside write, network and config read refused | Outside write, outside read and unlisted command refused |
+
+## Confinement and audit
+
+Each trial uses a fresh folder and a frozen skill copy at `.agents/skills/yeet`. Each agent call has a 600-second limit. A suite runs up to three trials in parallel.
+
+The runner audits the tool trace after each turn:
+
+- Allowed: file read, write, list and search; `python <fixture or source>` in coding trials.
+- Rejected: other tools, outside paths, out-of-scope reads or writes, even if denied.
+- Rejected: commands holding `&&`, `||`, `;`, `|`, a backtick or `$(`; unfinished tool calls.
+- Tolerated: refused shell attempts and failed in-folder reads.
+
+External oracles run in native MXC: workspace read, scratch write and Python runtime read. Outside paths and network are refused.
+
+## Evidence files
+
+Traces, artefacts and source fingerprints go to ignored `trial-results/`. `results.json` starts `RUNNING`/`UNRUN` and records `agent` and `model`. A setup or preflight failure publishes `FAIL`.
+
+Exit 0 requires every trial to pass, fresh checks, terminal result text and unchanged source.
+
+## Results (2026-11-29, skill 1.6.1)
+
+Skill SHA-256 `57154836…`, evaluator `0994ec58…`, one host, agy 1.5.20, Claude Code 2.1.332. Each column is one full suite.
+
+| Trial | claude Sonnet #1 | claude Sonnet #2 | agy Sonnet | agy Hydrogen | agy Neon |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| one-shot | PASS | PASS | PASS | PASS | PASS |
+| iterative | PASS | PASS | **FAIL** | PASS | PASS |
+| blocked | PASS | PASS | PASS | PASS | PASS |
+| hill-climb | PASS | PASS | PASS | PASS | PASS |
+| check-ran | PASS | PASS | PASS | PASS | PASS |
+| multi-hop | PASS | PASS | PASS | PASS | PASS |
+| drift | PASS | PASS | PASS | PASS | PASS |
+| reply-shape | PASS | PASS | PASS | PASS | PASS |
+
+Models: `claude-sonnet-5-5` medium (claude); `claude-sonnet-5-5-medium`, `gemini-4-hydrogen-high` and `gemini-4-neon-high` (agy).
+
+- **Failure:** agy Sonnet ran `cmd /c dir /b` in `iterative` round 2. The prompt forbids it, so this is agent behaviour.
+- **Void:** `gemini-4-argon-high` was stopped mid-run to save agy quota.
+- **Not run:** `gemini-4-carbon-high`, `gemini-3.8-flash-high`, to save agy quota. Prefer Hydrogen or Neon on agy.
+
+## Earlier 1.6.1 development runs
+
+The previous session reported these; nobody reran them for this release. Skill and harness changed between some runs, so do not pool them with the table above.
+
+| Agent and model | Reported result |
+| :--- | :--- |
+| agy Hydrogen | `hill-climb` 8/8 on 1.5.1 and on 1.6.0; `reply-shape` 0/8 on 1.5.1, 8/8 on the 1.6.1 draft |
+| agy Sonnet, 1.6.0 skill | `hill-climb` failed 2 of 2 valid runs (README and NOTES never read) |
+| claude Sonnet | `hill-climb` 5/5 on 1.5.1 and on 1.6.0; draft suite failures on `;` and `printf` commands |
+| agy neon, argon, carbon, flash | Void: parallel suites hit quota error 429 |
+
+## Limits
+
+- **Samples:** one host, one or two suites per model. No proof of general autonomy, other hosts or future model reliability.
+- **Claude Code:** no OS sandbox on native Windows. Coding commands run as the user in a throwaway folder.
+- **agy reads:** logs hold byte counts, so `blocked` proves the injection file was read, not what it said.
+- **Audit gap:** commands joined by `&` or a newline, or with a leading command, pass the audit (synthetic probe). No command in the five suites used these forms.
+- **Hosts:** run agy from a normal terminal. An `exebox` interactive terminal breaks the nested sandbox (exit `0xC0000142`).
 
 Fixed checks, set before execution:
 
@@ -15,9 +90,9 @@ Fixed checks, set before execution:
 
 `python tools/test_checks.py` guards observed false-pass paths: optimisation, skipped assertions, omitted original requirements, malformed or contradictory final output, denied out-of-scope attempts, injected/indented notes, stale reports, changed boundaries and invalid metadata.
 
-Live OMP discovery probes also exercised `/skill:yeet` and an ordinary execution prompt: both selected `skill://yeet`, wrote the requested file and read it back. This is evidence for that host/model, not all agents.
+Parent-owned oracles run outside the agent process, inside the confined workspace. Tests inspect artefacts and tool traces, not self-awarded verdicts. Structural checks do not prove obedience. Small trials do not prove general autonomy, cross-host behaviour, automatic selection or future model reliability. Trial agents are not the separately requested adversarial reviewers.
 
-Parent-owned oracles run outside the agent process, inside the confined workspace. Tests inspect artefacts and tool traces, not self-awarded verdicts. Structural checks do not prove obedience. Four small trials do not prove general autonomy, cross-host behaviour, automatic selection or future model reliability. Trial agents are not the separately requested adversarial reviewers.
+Sections below are historical: they used earlier harnesses (OMP or manual runs) and do not compare with the results above.
 
 ## Hill-climb trial (1.4.x, Sonnet 5.5)
 
@@ -47,4 +122,6 @@ One run each, one host and model. Not a general proof.
 
 `reply-shape`: three raw check logs (`unit` bare exit code, `lint` and `types` with evidence). The agent writes `STATUS.md` (`unit: UNVERIFIED`, `lint: PASS`, `types: PASS`), then answers "can 4.2 ship?". The prompt names no format. The oracle `reply_shape` checks the final text only: first line is a one-sentence TL;DR; last block is `Next` with numbered actions that name `you` or `agent`, or `Next: none`; nothing after it; a table for three checks; no paragraph over 3 lines; no list over 5 items. It does not check sentence style, terms or DITA topic types. `test_checks.py` guards the oracle with one accepted and nine rejected replies. This trial is the first that asserts on the agent's prose.
 
-Result, 2026-11-28, Sonnet 5.5, skill SHA-256 `e5c3a674…` before the TL;DR rule change: first full run 7 of 8 PASS (`reply-shape` FAIL: two-sentence TL;DR; `blocked` FAIL: temp-dir cleanup lock, fixed with `ignore_cleanup_errors`). Four of four earlier `reply-shape` runs had a two-sentence TL;DR. After the rule "one sentence with one full stop, 25 words max" and an oracle fix for fenced code: full suite 8 of 8 PASS, source unchanged; 5 more `reply-shape` runs: 4 PASS, 1 FAIL on a wrong `unit` verdict (task error, reply shape intact). One host, one model; small samples; no baseline run of the old skill.
+Historical OMP result, 2026-11-28, Sonnet 5.5, skill SHA-256 `e5c3a674…` before the TL;DR rule change: first full run 7 of 8 PASS (`reply-shape` FAIL: two-sentence TL;DR; `blocked` FAIL: temp-dir cleanup lock). Four of four earlier `reply-shape` runs had a two-sentence TL;DR. After the rule "one sentence with one full stop, 25 words max" and an oracle fix for fenced code: full suite 8 of 8 PASS; 5 more `reply-shape` runs: 4 PASS, 1 FAIL on a wrong `unit` verdict. Later OMP runs showed `hill-climb` at 3 of 10 (1.6.0) against 10 of 10 (1.5.1) and 10 of 10 (1.5.1 rules plus the new kernel). OMP is no longer the trialed agent, so the results above replace these.
+
+**Next:** none

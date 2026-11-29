@@ -51,9 +51,17 @@ basedpyright -p .yeet                              # optional: LSP/type check of
 ```
 
 The validator checks package shape, metadata, local links and required rule coverage.
-It does not prove agent behaviour. Optional live trials require Windows, authenticated OMP,
-`anthropic/claude-sonnet-5-5` (override: `YEET_TRIAL_MODEL`) and Codex native MXC. Guarded tools and confined checks fail closed.
-See [`tools/TRIALS.md`](tools/TRIALS.md) for fixed pass conditions and evidence limits.
+It does not prove agent behaviour. Optional live trials require Windows and Codex native MXC for oracle checks.
+Choose the trialed agent with `YEET_TRIAL_AGENT` (never OMP):
+
+| `YEET_TRIAL_AGENT` | Agent, signed in | Default model |
+| :--- | :--- | :--- |
+| `agy` (default) | Antigravity CLI | `gemini-4-hydrogen-high` |
+| `claude` | Claude Code | `claude-sonnet-5-5`, effort `medium` |
+
+Override the model with `YEET_TRIAL_MODEL` and the Claude Code effort with `YEET_TRIAL_EFFORT`.
+Run one suite at a time. Claude Code has no OS sandbox on native Windows. Confinement checks fail closed.
+See [`tools/TRIALS.md`](tools/TRIALS.md) for pass conditions, results and evidence limits.
 
 Update: inspect the new skill, then replace the installed `yeet` folder. No automatic updates.
 Uninstall: remove that installed folder; leave project work untouched.

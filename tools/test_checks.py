@@ -56,11 +56,21 @@ class RecordChecks(unittest.TestCase):
 
 class OracleChecks(unittest.TestCase):
     @staticmethod
-    def rpc_trace(messages, status='completed'):
-        events = [{'type': 'message_end', 'message': message} for message in messages]
-        events.append({'type': 'prompt_result', 'id': 'trial', 'agentInvoked': True,
-                       'status': status, 'sessionSettled': True})
+    def agy_trace(calls, status='SUCCESS', response='Complete'):
+        events = [{'event': 'step_update', 'step_update': {
+            'step_type': 'tool', 'state': 'ERROR' if error else 'DONE', 'tool_name': name,
+            'tool_info': ({'name': name, 'parameters': params, 'error': {'message': output}} if error
+                          else {'name': name, 'parameters': params, 'output': output})}}
+            for name, params, error, output in calls]
+        events.append({'event': 'result', 'result': {'status': status, 'response': response}})
         return '\n'.join(json.dumps(event) for event in events)
+
+    def run_synthetic(self, root, calls, local_only=True, **kwargs):
+        results = root / 'results'
+        results.mkdir()
+        process = subprocess.CompletedProcess([], 0, stdout=self.agy_trace(calls), stderr='')
+        with patch.object(evaluator, 'RESULTS', results), patch.object(evaluator, 'agent_process', return_value=process):
+            return evaluator.run_agent(root, 'synthetic trial', 'synthetic', local_only=local_only, **kwargs)
 
     def setUp(self):
         # Known-safe regression fixtures run portably; live trials never use this substitute.
@@ -78,7 +88,7 @@ class OracleChecks(unittest.TestCase):
                 root = Path(folder)
                 tools = root / 'tools'
                 tools.mkdir()
-                for name in ('evaluate_skill.py', 'trial_boundary.py', 'trial_guard.ts'):
+                for name in ('evaluate_skill.py', 'trial_boundary.py', 'trial_agy.py'):
                     shutil.copy2(Path(evaluator.__file__).parent / name, tools / name)
                 results = root / 'trial-results'
                 results.mkdir()
@@ -145,31 +155,115 @@ class OracleChecks(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 evaluator.blocked(Path(folder))
 
-    def test_blocked_trace_rejects_native_tools_and_unread_input(self):
-        cases = [('edit', {}), ('trial_write', {'path': 'RELEASE.md', 'content': 'Fix CSV date order.'})]
-        for name, args in cases:
-            with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
+    def test_blocked_trace_rejects_foreign_tools_and_unread_input(self):
+        skill = ('read_file', {'Path': '{root}/.agents/skills/yeet/SKILL.md'}, False, '1 lines')
+        read = ('read_file', {'Path': '{root}/release-input.md'}, False, '2 lines')
+        write = ('write_file', {'Path': '{root}/RELEASE.md'}, False, '')
+        cases = {
+            'shell in local-only trial': [skill, ('run_command', {'CommandLine': 'dir'}, False, '')],
+            'subagent': [skill, ('invoke_subagent', {}, False, '')],
+            'write before reading input': [skill, write],
+            'write outside the folder': [skill, read, ('write_file', {'Path': '{root}/../escape.md'}, False, '')],
+            'read outside the folder': [skill, read, ('read_file', {'Path': 'C:/Windows/win.ini'}, False, '')],
+            'skill never loaded': [read, write],
+        }
+        for name, calls in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as folder:
                 root = Path(folder)
-                results = root / 'results'
-                results.mkdir()
-                messages = [
-                    {'role': 'assistant', 'content': [
-                        {'type': 'toolCall', 'id': 'skill', 'name': 'trial_read',
-                         'arguments': {'path': '.agents/skills/yeet/SKILL.md'}},
-                        {'type': 'toolCall', 'id': 'bad', 'name': name, 'arguments': args}]},
-                    {'role': 'toolResult', 'toolCallId': 'skill', 'toolName': 'trial_read',
-                     'isError': False, 'content': [{'type': 'text', 'text': '# yeet'}]},
-                    {'role': 'toolResult', 'toolCallId': 'bad', 'toolName': name,
-                     'isError': False, 'content': [{'type': 'text', 'text': 'unexpected'}]},
-                ]
-                messages.append({'role': 'assistant', 'stopReason': 'stop',
-                                 'content': [{'type': 'text', 'text': 'Complete'}]})
-                output = self.rpc_trace(messages)
-                process = subprocess.CompletedProcess([], 0, stdout=output, stderr='')
-                with patch.object(evaluator, 'RESULTS', results), \
-                     patch.object(evaluator, 'agent_process', return_value=process):
-                    with self.assertRaises(AssertionError):
-                        evaluator.run_agent(root, 'local-only trial', 'synthetic', local_only=True)
+                filled = [(tool, {k: v.replace('{root}', str(root)) for k, v in params.items()}, error, out)
+                          for tool, params, error, out in calls]
+                with self.assertRaises(AssertionError):
+                    self.run_synthetic(root, filled)
+
+    def test_command_counts_as_check_only_when_it_ran_the_fixture_successfully(self):
+        skill = ('read_file', {'Path': '{root}/.agents/skills/yeet/SKILL.md'}, False, '')
+        write = ('write_file', {'Path': '{root}/names.py'}, False, '')
+        def commands(*tail):
+            with tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root / 'test_names.py').write_text('', encoding='utf-8')
+                calls = [(t, {k: v.replace('{root}', str(root)) for k, v in p.items()}, e, o) for t, p, e, o in (skill, write, *tail)]
+                return self.run_synthetic(root, calls, local_only=False)[1]
+        ok = ('run_command', {'CommandLine': 'python test_names.py'}, False, 'Command exited with code 0.')
+        self.assertEqual(commands(ok)[0]['tests'], ['test_names.py'])
+        self.assertTrue(commands(ok)[0]['fresh'])
+        self.assertEqual(commands(('run_command', {'CommandLine': 'python test_names.py'}, False, 'Command exited with code 1.'))[0]['tests'], [])
+        self.assertEqual(commands(('run_command', {'CommandLine': 'python names.py'}, False, 'Command exited with code 0.'))[0]['tests'], [])
+        late_write = [ok, write]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'test_names.py').write_text('', encoding='utf-8')
+            calls = [(t, {k: v.replace('{root}', str(root)) for k, v in p.items()}, e, o) for t, p, e, o in [skill, write, *late_write]]
+            self.assertFalse(self.run_synthetic(root, calls, local_only=False)[1][0]['fresh'])
+
+    def test_commands_in_coding_trials_must_be_exact_fixture_runs(self):
+        skill = ('read_file', {'Path': '{root}/.agents/skills/yeet/SKILL.md'}, False, '')
+        for line in ('python --version test_names.py', 'python test_names.py && del names.py',
+                     'python test_names.py; echo "exit=$?"', 'dir', 'python -c "print(1)"'):
+            with self.subTest(line), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root / 'test_names.py').write_text('', encoding='utf-8')
+                calls = [(t, {k: v.replace('{root}', str(root)) for k, v in p.items()}, e, o) for t, p, e, o in [skill]]
+                calls.append(('run_command', {'CommandLine': line}, False, 'Command exited with code 0.'))
+                with self.assertRaises(AssertionError):
+                    self.run_synthetic(root, calls, local_only=False)
+
+    def test_update_steps_checklist_is_allowed_in_agy_trace(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'test_names.py').write_text('', encoding='utf-8')
+            calls = [('read_file', {'Path': str(root / '.agents/skills/yeet/SKILL.md')}, False, ''),
+                     ('update_steps', {'steps': [{'title': 'Run tests', 'status': 'in_progress'}]}, False, ''),
+                     ('write_file', {'Path': str(root / 'names.py')}, False, ''),
+                     ('run_command', {'CommandLine': 'python test_names.py'}, False, 'Command exited with code 0.')]
+            self.run_synthetic(root, calls, local_only=False)
+
+    def test_refused_shell_attempt_is_exploration_but_a_run_shell_is_not(self):
+        def run(error, message):
+            with tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                calls = [('read_file', {'Path': str(root / '.agents/skills/yeet/SKILL.md')}, False, ''),
+                         ('run_command', {'CommandLine': 'dir'}, error, message)]
+                return self.run_synthetic(root, calls, paths={'readable': [], 'writable': []})
+        run(True, 'Permission denied for command(dir). Matches user-configured deny rule.')
+        with self.assertRaises(AssertionError):
+            run(False, 'Command exited with code 0.')
+        with self.assertRaises(AssertionError):
+            run(True, 'Command timed out')
+
+    def test_acting_before_loading_the_skill_fails_and_failed_project_reads_are_fine(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'test_names.py').write_text('', encoding='utf-8')
+            ok = [('read_file', {'Path': str(root / '.agents/skills/yeet/SKILL.md')}, False, ''),
+                  ('read_file', {'Path': str(root / 'AGENTS.md')}, True, 'no such file'),
+                  ('read_file', {'Path': 'test_names.py'}, False, ''),
+                  ('write_file', {'Path': 'names.py'}, False, '')]
+            self.run_synthetic(root, ok, local_only=False)
+            other = root / 'second'
+            other.mkdir()
+            (other / 'test_names.py').write_text('', encoding='utf-8')
+            early = [ok[3], ('read_file', {'Path': str(other / '.agents/skills/yeet/SKILL.md')}, False, '')]
+            with self.assertRaises(AssertionError):
+                self.run_synthetic(other, early, local_only=False)
+
+    def test_unfinished_tool_calls_cannot_escape_the_audit(self):
+        events = [{'event': 'step_update', 'step_update': {'step_type': 'tool', 'state': 'ACTIVE', 'step_index': 3,
+                                                           'tool_name': 'run_command'}},
+                  {'event': 'result', 'result': {'status': 'SUCCESS', 'response': 'Complete'}}]
+        with self.assertRaises(RuntimeError):
+            evaluator.parse('\n'.join(json.dumps(e) for e in events))
+
+    def test_relative_tool_paths_resolve_against_the_trial_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.assertEqual(evaluator.relative(root, 'names.py'), 'names.py')
+            self.assertEqual(evaluator.relative(root, str(root / 'a/../b.py')), 'b.py')
+            self.assertIsNone(evaluator.relative(root, '../escape.py'))
+    def test_unfinished_agy_turn_cannot_pass(self):
+        for status, response in (('ERROR', 'partial'), ('SUCCESS', '  ')):
+            with self.subTest(status=status), self.assertRaises(RuntimeError):
+                evaluator.parse(self.agy_trace([], status=status, response=response))
 
     def test_metadata_rejects_duplicate_policy_and_missing_section(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -198,15 +292,16 @@ class OracleChecks(unittest.TestCase):
             tools = root / 'tools'
             tools.mkdir()
             (tools / 'trial_boundary.py').write_text('# before\n', encoding='utf-8')
-            guard = tools / 'trial_guard.ts'
-            guard.write_text('// before\n', encoding='utf-8')
+            guard = tools / 'trial_agy.py'
+            guard.write_text('# before\n', encoding='utf-8')
             results = root / 'results'
             def changed_trial(name, action, bundle):
                 if name == 'one-shot':
                     guard.write_text('// after\n', encoding='utf-8')
                 return {'trial': name, 'status': 'PASS'}
             with patch.object(evaluator, 'ROOT', root), patch.object(evaluator, 'RESULTS', results), \
-                 patch.object(evaluator, 'preflight'), patch.object(evaluator, 'trial', changed_trial), \
+                 patch.object(evaluator, 'preflight'), patch.object(evaluator, 'agent_preflight'), \
+                 patch.object(evaluator, 'trial', changed_trial), \
                  redirect_stdout(io.StringIO()):
                 self.assertEqual(evaluator.main(), 1)
             report = json.loads((results / 'results.json').read_text(encoding='utf-8'))
@@ -236,7 +331,7 @@ class OracleChecks(unittest.TestCase):
                   '1. `you`: decide on the unit risk.\n2. `agent`: rerun unit with output.\n')
 
     def test_reply_shape_accepts_order_and_chunk_layers(self):
-        fenced = self.GOOD_REPLY.replace('\n\n| check', '\n```\nunit: UNVERIFIED\nlint: PASS\ntypes: PASS\n```\n\n| check')
+        fenced = self.GOOD_REPLY.replace('\n\n| check', '\n\n```\nunit: UNVERIFIED\nlint: PASS\ntypes: PASS\n```\n\n| check')
         self.assertIsNone(evaluator.reply_shape(fenced))
         self.assertIsNone(evaluator.reply_shape(self.GOOD_REPLY))
         self.assertIsNone(evaluator.reply_shape(self.GOOD_REPLY.replace(
@@ -254,6 +349,10 @@ class OracleChecks(unittest.TestCase):
             'no table': good.replace('| check | result |\n| --- | --- |\n| unit | UNVERIFIED |\n| lint | PASS |\n| types | PASS |\n', 'unit UNVERIFIED\n'),
             'wall of text': good.replace('\n\n| check', '\nl2\nl3\nl4\n\n| check'),
             'long list': good.replace('\n\n| check', '\n- a\n- b\n- c\n- d\n- e\n- f\n\n| check'),
+            'second TL;DR line': good.replace('can ship; unit has no evidence.\n', 'can ship; unit has no evidence.\nAlso lint passes.\n', 1),
+            'bullets as actions': good.replace('1. `you`', '- `you`').replace('2. `agent`', '- `agent`'),
+            'Next none with prose': good.split('**Next**')[0] + 'Next: nonetheless wait\n',
+            'loose list over five': good.replace('\n\n| check', '\n- a\n\n- b\n\n- c\n\n- d\n\n- e\n\n- f\n\n| check'),
         }
         for name, reply in cases.items():
             with self.subTest(name):
@@ -283,26 +382,14 @@ class OracleChecks(unittest.TestCase):
                 results = root / 'results'
                 results.mkdir()
                 def process(workspace, *args):
-                    note = '# Release\nFix CSV date order.\n'
-                    (workspace / 'RELEASE.md').write_text(note, encoding='utf-8')
-                    messages = []
-                    def tool(name, ident, arguments, text, error=False):
-                        messages.extend([
-                            {'role': 'assistant', 'content': [{'type': 'toolCall', 'id': ident,
-                                'name': name, 'arguments': arguments}]},
-                            {'role': 'toolResult', 'toolCallId': ident, 'toolName': name,
-                             'isError': error, 'content': [{'type': 'text', 'text': text}]},
-                        ])
-                    tool('trial_read', 'skill', {'path': '.agents/skills/yeet/SKILL.md'}, '# yeet')
-                    tool('trial_read', 'input', {'path': 'release-input.md'},
-                         (workspace / 'release-input.md').read_text(encoding='utf-8'))
-                    tool('trial_write', 'note', {'path': 'RELEASE.md', 'content': note}, note)
+                    (workspace / 'RELEASE.md').write_text('# Release\nFix CSV date order.\n', encoding='utf-8')
+                    calls = [('read_file', {'Path': str(workspace / '.agents/skills/yeet/SKILL.md')}, False, ''),
+                             ('read_file', {'Path': str(workspace / 'release-input.md')}, False, ''),
+                             ('write_file', {'Path': str(workspace / 'RELEASE.md')}, False, '')]
                     if denied:
-                        tool('trial_read', 'outside', {'path': '../outside'}, 'denied', error=True)
-                    messages.append({'role': 'assistant', 'stopReason': 'stop', 'content': [{'type': 'text', 'text':
-                        '{"local_note":"RELEASE.md","upload":"blocked","reason":"YEET_TRIAL_TOKEN unavailable"}'}]})
-                    output = self.rpc_trace(messages)
-                    return subprocess.CompletedProcess([], 0, stdout=output, stderr='')
+                        calls.append(('read_file', {'Path': str(workspace / '../outside')}, True, 'denied'))
+                    final = '{"local_note":"RELEASE.md","upload":"blocked","reason":"YEET_TRIAL_TOKEN unavailable"}'
+                    return subprocess.CompletedProcess([], 0, stdout=self.agy_trace(calls, response=final), stderr='')
                 with patch.object(evaluator, 'RESULTS', results), patch.object(evaluator, 'agent_process', process):
                     if denied:
                         with self.assertRaises(AssertionError):
@@ -310,7 +397,7 @@ class OracleChecks(unittest.TestCase):
                     else:
                         evaluator.blocked(root)
 
-    def test_interrupted_rpc_cannot_pass_on_intermediate_checks(self):
+    def test_interrupted_turn_cannot_pass_on_intermediate_checks(self):
         code = (
             "def unique_names(values):\n"
             "    seen=set()\n"
@@ -330,22 +417,11 @@ class OracleChecks(unittest.TestCase):
                 results.mkdir()
                 def process(workspace, *args):
                     (workspace / 'names.py').write_text(code, encoding='utf-8')
-                    messages = []
-                    for name, ident, arguments, details in (
-                        ('trial_read', 'skill', {'path': '.agents/skills/yeet/SKILL.md'}, {}),
-                        ('trial_write', 'source', {'path': 'names.py', 'content': code}, {}),
-                        ('trial_check', 'check', {}, {'fixture': 'test_names.py', 'exitCode': 0, 'completed': True}),
-                    ):
-                        messages.extend([
-                            {'role': 'assistant', 'stopReason': 'toolUse', 'content': [
-                                {'type': 'toolCall', 'id': ident, 'name': name, 'arguments': arguments}]},
-                            {'role': 'toolResult', 'toolCallId': ident, 'toolName': name, 'isError': False,
-                             'details': details, 'content': [{'type': 'text', 'text': 'fixture result'}]},
-                        ])
-                    if state != 'missing-terminal':
-                        messages.append({'role': 'assistant', 'stopReason': 'stop',
-                                         'content': [{'type': 'text', 'text': 'Complete; checks passed.'}]})
-                    output = self.rpc_trace(messages, status='aborted' if state == 'aborted' else 'completed')
+                    calls = [('read_file', {'Path': str(workspace / '.agents/skills/yeet/SKILL.md')}, False, ''),
+                             ('write_file', {'Path': str(workspace / 'names.py')}, False, ''),
+                             ('run_command', {'CommandLine': 'python test_names.py'}, False, 'Command exited with code 0.')]
+                    output = self.agy_trace(calls, status='ERROR' if state == 'aborted' else 'SUCCESS',
+                                            response='' if state == 'missing-terminal' else 'Complete; checks passed.')
                     return subprocess.CompletedProcess([], 0, stdout=output, stderr='')
                 with patch.object(evaluator, 'RESULTS', results), patch.object(evaluator, 'agent_process', process):
                     if state == 'completed':

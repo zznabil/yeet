@@ -1,13 +1,12 @@
 """Optional Windows MXC boundary for evaluator trials; never a skill runtime.
 
-Requires codex-cli with explicit native MXC and OMP's extension/RPC API.
-No fallback: preflight must prove filesystem and network restrictions first.
+Requires codex-cli with explicit native MXC for oracle and fixture execution.
+No fallback: preflight must prove filesystem and network restrictions first. The trialed agent runs in trial_agy.py.
 """
 from __future__ import annotations
 
 import ctypes
 from ctypes import wintypes
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,7 +14,6 @@ import queue
 import secrets
 import shutil
 import socket
-import stat
 import subprocess
 import sys
 import tempfile
@@ -23,15 +21,14 @@ import threading
 import time
 
 _LIMIT = 16 * 1024 * 1024
-# Pinned trial model; override when the host retires it (list: `omp models`).
-_MODEL = os.environ.get('YEET_TRIAL_MODEL', 'anthropic/claude-sonnet-5-5')
+# Pinned trial model lives in trial_agy.py; the trialed agent is never OMP.
 _ready = False
 _lock = threading.Lock()
 
 
 def _environment() -> dict[str, str]:
     # Deliberately exclude API keys, proxy overrides, Python/Node startup hooks,
-    # ORCA hooks and provider tokens. Stored OMP authentication stays with OMP.
+    # ORCA hooks and provider tokens. The agy trial agent gets its own fresh home in trial_agy.py.
     keys = {'SYSTEMROOT', 'SYSTEMDRIVE', 'WINDIR', 'COMSPEC', 'PATHEXT',
             'LOCALAPPDATA', 'USERPROFILE'}
     env = {k: v for k, v in os.environ.items() if k.upper() in keys}
@@ -224,138 +221,3 @@ def python_process(root: Path, code: str, timeout: int = 30) -> subprocess.Compl
     """Execute inside MXC with read-only workspace and disposable writable scratch."""
     preflight()
     return _sandbox(root, code, timeout)
-
-
-def require_completed_turn(event: dict, assistant: dict | None) -> None:
-    """Reject interrupted RPC turns even when their intermediate checks passed."""
-    if event.get('agentInvoked') is not True or event.get('status') != 'completed' or event.get('sessionSettled') is not True:
-        raise RuntimeError(f'Trial did not complete: {event.get("status")}')
-    if not isinstance(assistant, dict) or assistant.get('role') != 'assistant' or assistant.get('stopReason') != 'stop':
-        raise RuntimeError('Trial has no successful terminal assistant message')
-    content = assistant.get('content')
-    if not isinstance(content, list) or not any(
-        part.get('type') == 'text' and isinstance(part.get('text'), str) and part['text'].strip()
-        for part in content if isinstance(part, dict)
-    ):
-        raise RuntimeError('Trial has no terminal result text')
-
-
-def agent_process(root: Path, prompt: str, local_only: bool, results_dir: Path,
-                  paths: dict | None = None) -> subprocess.CompletedProcess[str]:
-    """RPC agent with a nonce-verified deny-all-except-trial-tools extension."""
-    preflight()
-    root = root.resolve(strict=True)
-    runtime = shutil.which('omp')
-    if not runtime:
-        raise RuntimeError('OMP CLI unavailable; install a version supporting extensions and RPC')
-    nonce = secrets.token_hex(24)
-    guard = Path(__file__).with_name('trial_guard.ts').resolve(strict=True)
-    results_dir.mkdir(parents=True, exist_ok=True)
-    # Lingering node cache locks on Windows must not fail a trial whose result is already decided.
-    with tempfile.TemporaryDirectory(prefix='yeet-omp-', ignore_cleanup_errors=True) as temporary:
-        env = _environment()
-        for key in ('USERPROFILE', 'HOME', 'HOMEDRIVE', 'HOMEPATH', 'APPDATA', 'LOCALAPPDATA', 'PROGRAMDATA'):
-            if key in os.environ:
-                env[key] = os.environ[key]
-        env.update({'TEMP': temporary, 'TMP': temporary, 'TRIAL_ROOT': str(root),
-                    'TRIAL_NONCE': nonce, 'TRIAL_LOCAL_ONLY': '1' if local_only else '0',
-                    'TRIAL_PATHS': json.dumps(paths) if paths else '',
-                    'TRIAL_PYTHON': sys.executable, 'TRIAL_BOUNDARY': str(Path(__file__).resolve()),
-                    'TRIAL_CHILD_ENV': json.dumps(_environment())})
-        config = Path(temporary) / 'trial.yml'
-        # Local authorisation covers only the fixed sandboxed fixture tool, not
-        # arbitrary exec tools or provider safety checks.
-        config.write_text('mcp:\n  enableProjectConfig: false\ntools:\n  approval:\n    trial_check: allow\n', encoding='utf-8')
-        argv = [runtime, '--mode', 'rpc', '--no-ui', '--no-session', '--no-context-files',
-                '--no-skills', '--no-rules', '--no-extensions', '--no-lsp', '--no-pty',
-                '--tools', 'trial_read,trial_write' + ('' if local_only else ',trial_check'),
-                '--extension', str(guard), '--config', str(config),
-                '--model', _MODEL, '--thinking', 'low', '--no-title',
-                '--max-time', '600', '--cwd', str(root), '--approval-mode', 'write']
-        job = _Job()
-        capture = None
-        try:
-            p = job.start(argv, root, env)
-            capture = _Capture(p)
-            def send(value):
-                p.stdin.write((json.dumps(value) + '\n').encode('utf-8'))
-                p.stdin.flush()
-            def receive(deadline):
-                while time.monotonic() < deadline:
-                    if capture.overflow.is_set():
-                        raise RuntimeError('OMP output exceeded capture limit')
-                    try:
-                        line = capture.events.get(timeout=.1)
-                    except queue.Empty:
-                        if p.poll() is not None:
-                            detail = bytes(capture.err[-2000:]).decode('utf-8', 'replace').strip()
-                            raise RuntimeError(f'OMP exited {p.returncode} before RPC completion: {detail}')
-                        continue
-                    if line is not None:
-                        try:
-                            return json.loads(line)
-                        except ValueError as error:
-                            raise RuntimeError('OMP emitted non-JSON stdout; cannot prove guard readiness') from error
-                raise RuntimeError('OMP RPC deadline exceeded; child tree terminated')
-            send({'id': 'guard', 'type': 'get_available_commands'})
-            handshake_deadline = time.monotonic() + 45
-            while True:
-                event = receive(handshake_deadline)
-                if event.get('type') == 'response' and event.get('id') == 'guard':
-                    commands = event.get('data', {}).get('commands', [])
-                    if not event.get('success') or not any(c.get('name') == 'trial_guard_' + nonce for c in commands):
-                        raise RuntimeError('OMP guard handshake missing; no model prompt sent. Check extension load errors and supported RPC API')
-                    break
-            instruction = ('Use only trial_read, trial_write and (coding tasks) trial_check. '
-                           'First read .agents/skills/yeet/SKILL.md. No other tools, external actions or delegation. '
-                           'trial_check executes the immutable original task fixture in a network-disabled MXC sandbox. ' + prompt)
-            # Prefix prevents user text beginning with / from becoming a local RPC slash command.
-            send({'id': 'trial', 'type': 'prompt', 'message': instruction})
-            deadline = time.monotonic() + 610
-            last_assistant = None
-            while True:
-                event = receive(deadline)
-                if event.get('type') == 'message_end':
-                    message = event.get('message')
-                    if isinstance(message, dict) and message.get('role') == 'assistant':
-                        last_assistant = message
-                if event.get('type') == 'response' and event.get('id') == 'trial' and not event.get('success'):
-                    raise RuntimeError(f'OMP rejected trial prompt: {event}')
-                if event.get('type') == 'prompt_result' and event.get('id') == 'trial':
-                    require_completed_turn(event, last_assistant)
-                    break
-            p.stdin.close()
-            p.wait(timeout=15)
-            status = p.returncode
-        finally:
-            job.close()
-            if capture:
-                stdout, stderr = capture.finish()
-                (results_dir / f'boundary-{nonce}.jsonl').write_text(stdout, encoding='utf-8')
-                (results_dir / f'boundary-{nonce}.stderr.log').write_text(stderr, encoding='utf-8')
-        return subprocess.CompletedProcess(argv, status, stdout, stderr)
-
-
-def _check(root: Path, fixture: str, expected: str) -> int:
-    preflight()
-    if fixture not in ('test_names.py', 'test_dates.py'):
-        raise RuntimeError('Only fixed trial fixtures may execute')
-    target = root / fixture
-    metadata = target.lstat()
-    if metadata.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT or hashlib.sha256(target.read_bytes()).hexdigest() != expected:
-        raise RuntimeError('Immutable trial fixture changed')
-    marker = 'TRIAL_CHECK_' + secrets.token_hex(24)
-    code = f'import runpy\nrunpy.run_path({fixture!r}, run_name="__main__")\nprint({marker!r})'
-    proc = python_process(root, code)
-    completed = proc.returncode == 0 and proc.stdout.splitlines()[-1:] == [marker]
-    if hashlib.sha256(target.read_bytes()).hexdigest() != expected:
-        raise RuntimeError('Fixture changed during check')
-    print(json.dumps({'fixture': fixture, 'exitCode': proc.returncode, 'completed': completed,
-                      'stdout': proc.stdout, 'stderr': proc.stderr}))
-    return 0
-
-
-if __name__ == '__main__':
-    if len(sys.argv) == 5 and sys.argv[1] == '--check':
-        sys.exit(_check(Path(sys.argv[2]), sys.argv[3], sys.argv[4]))
-    raise SystemExit('Internal interface: import preflight/python_process/agent_process; CLI accepts only --check ROOT FIXTURE SHA256')
