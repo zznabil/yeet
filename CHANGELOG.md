@@ -1,5 +1,11 @@
 # Changes
 
+## 1.6.2 — 2026-11-29
+
+- Fixed: the trial command audit accepted commands chained with `&` or a newline, redirects, extra arguments and text before `python`. The whole line must now be one `python <file>` run; heredoc input is rejected too. Six regression cases added.
+- Skill unchanged from 1.6.1.
+- Evidence (one host, full 8-trial suites): Claude Code `claude-sonnet-5-5` medium 16 of 16 over two suites; agy `gemini-4-hydrogen-high` 8 of 8; agy `gemini-4-neon-high` 8 of 8. Other models not rerun.
+
 ## 1.6.1 — 2026-11-29
 
 - Kept: the five-layer `## Words` kernel. TL;DR rule: one sentence, one full stop, 25 words max; a reason may follow after a comma. Sentence limit: 25 words.

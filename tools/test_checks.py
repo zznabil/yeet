@@ -199,7 +199,10 @@ class OracleChecks(unittest.TestCase):
     def test_commands_in_coding_trials_must_be_exact_fixture_runs(self):
         skill = ('read_file', {'Path': '{root}/.agents/skills/yeet/SKILL.md'}, False, '')
         for line in ('python --version test_names.py', 'python test_names.py && del names.py',
-                     'python test_names.py; echo "exit=$?"', 'dir', 'python -c "print(1)"'):
+                     'python test_names.py; echo "exit=$?"', 'dir', 'python -c "print(1)"',
+                     'python test_names.py & del names.py', 'python test_names.py\ndel names.py',
+                     'del names.py > x python test_names.py', 'python test_names.py > names.py',
+                     'python test_names.py extra', "python names.py <<'EOF'\nx\nEOF\ndel names.py"):
             with self.subTest(line), tempfile.TemporaryDirectory() as folder:
                 root = Path(folder)
                 (root / 'test_names.py').write_text('', encoding='utf-8')

@@ -88,9 +88,8 @@ def run_agent(root, prompt, name, local_only=False, paths=None):
             assert loaded, 'Acted before loading the skill'
         if tool in COMMAND_TOOLS and not refused:
             line = str(args.get('CommandLine', '')).strip()
-            head = line.split('<<', 1)[0]  # a heredoc may feed stdin; it is not a command
-            assert not re.search(r'&&|\|\||;|\||`|\$\(', head), f'Unexpected command: {line}'
-            run_of = re.search(rf'(?<![\w.-])(?:python3?|py)\s+(test_names\.py|test_dates\.py|{re.escape(source)})(?![\w.-])', head)
+            # The whole line must be one run: no separators, redirects, arguments or heredocs.
+            run_of = re.fullmatch(rf'(?:python3?|py)[ \t]+(test_names\.py|test_dates\.py|{re.escape(source)})', line)
             assert run_of, f'Unexpected command: {line}'
             match = run_of if run_of.group(1) in ('test_names.py', 'test_dates.py') else None
             passed = bool(match) and not call['error'] and 'exited with code 0' in call['output']
