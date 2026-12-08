@@ -1,5 +1,13 @@
 # Changes
 
+## 1.7.0 — 2026-12-08
+
+- Added: clearer engineering instructions favour suitable existing code, standard-library tools, readable solutions and fewer avoidable reads or serial waits.
+- Preserved: required validation, error handling, security, accessibility, interfaces, data and recovery remain part of the smallest complete solution.
+- Added: everyday language becomes the explicit default for human communication; exact errors, labels, numbers and meaning remain intact when simplifying.
+- Evidence: the [comparison summary](tools/reports/engineering-2026-12-08.json) records automated outcomes separately from completed qualitative reviews; the pilot establishes no reliable overall improvement.
+- Limits: synthetic-token wording and newline handling weaken some conclusions; both versions still produce unexplained technical terms, and runtime effort differs.
+
 ## 1.6.2 — 2026-11-29
 
 - Fixed: the trial command audit accepted commands chained with `&` or a newline, redirects, extra arguments and text before `python`. The whole line must now be one `python <file>` run; heredoc input is rejected too. Six regression cases added.

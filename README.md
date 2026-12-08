@@ -7,6 +7,9 @@ Steadfast, unremitting, resolute: errors are state, not stop signals.
 Spec-driven, without proposal rounds, phase commands or task-file rituals.
 Works for one-shot tasks and iterative work. No CLI, runtime, hooks or dependencies.
 
+Instructions favour readable solutions, suitable existing code and low avoidable delay, while keeping required checks and protections.
+Human communication defaults to everyday language; exact technical text and meaning remain intact.
+
 ## Install
 
 Copy [`skills/yeet`](skills/yeet/SKILL.md), including `agents/`, into a skill directory your agent supports:

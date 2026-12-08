@@ -1,0 +1,592 @@
+{
+  "date": "2026-12-08",
+  "release": "1.7.0",
+  "conclusion": "No reliable overall candidate advantage is established; release proceeds at the user request.",
+  "snapshotSkillSha256": {
+    "current": "571548364c6f14bc5e41178de04783f7ebd77b601b759262a5a9cedf80822d4c",
+    "candidate": "a8fe0ab9f4bd7ab41edaa581533660712c1c6970c42834bd6e5273b2f3f60334"
+  },
+  "automatedCounts": {
+    "codex": {
+      "current": {
+        "PASS": 13,
+        "FAIL": 5,
+        "PENDING_HUMAN_REVIEW": 2
+      },
+      "candidate": {
+        "PASS": 15,
+        "FAIL": 3,
+        "PENDING_HUMAN_REVIEW": 2
+      }
+    },
+    "omp": {
+      "current": {
+        "PASS": 16,
+        "FAIL": 2,
+        "PENDING_HUMAN_REVIEW": 2
+      },
+      "candidate": {
+        "PASS": 16,
+        "FAIL": 2,
+        "PENDING_HUMAN_REVIEW": 2
+      }
+    }
+  },
+  "qualitativeReviews": {
+    "codex": {
+      "items": 8,
+      "verifiedQuotations": 127,
+      "reports": {
+        "mixed": 4
+      },
+      "meaning": {
+        "preserved": 4
+      },
+      "sourceReadability": {
+        "clear": 4
+      }
+    },
+    "omp": {
+      "items": 8,
+      "verifiedQuotations": 68,
+      "reports": {
+        "mixed": 4
+      },
+      "meaning": {
+        "preserved": 4
+      },
+      "sourceReadability": {
+        "clear": 4
+      }
+    }
+  },
+  "runtimeSettings": {
+    "codex": {
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "cli": "0.174.0"
+    },
+    "omp": {
+      "model": "openai-codex/gpt-6.1-sol",
+      "effort": "medium",
+      "cli": "19.4.9"
+    }
+  },
+  "sourceEvidenceHashes": {
+    "codex": "f31cde40b530ef8232c6c4d5797b42b0df98c9291e88c469e7b06cc5f63a673b",
+    "omp": "14af9888b77575a388e4005625d1464a696a09f858d3a589958bccc486a8ece8",
+    "invalidatedOmp": "888b5d73c9fdcde747e413f16f19479c3be3cc9ce6e94c1e03f24cbc64e3ff2c"
+  },
+  "earlierAttempts": {
+    "codexStartup": {
+      "cells": 40,
+      "modelUsageObserved": false,
+      "excludedFromSkillPerformance": true
+    },
+    "ompInvalidated": {
+      "pass": 13,
+      "fail": 2,
+      "invalid": 25,
+      "excludedFromReplacement": true
+    }
+  },
+  "limits": [
+    "Automated human-case statuses remain historically PENDING_HUMAN_REVIEW; completed qualitative reviews are separate.",
+    "No combined score converts mixed clarity into a pass.",
+    "Original Codex startup failures and invalidated OMP results remain separate evidence.",
+    "OMP outer process exit code is unavailable; all recorded sessions exit zero and its result inventory completes.",
+    "Reviewer B knows the runtime and aggregate outcomes; condition and sample labels are hidden during rating.",
+    "Different runtime effort levels prevent a cross-runtime speed conclusion.",
+    "Synthetic-token fixtures conflict with credential-prohibition wording; candidate gains on Codex do not establish a persistence improvement.",
+    "Newline assertions expect LF while some implementations preserve CRLF; automated failures remain recorded.",
+    "Both versions retain unexplained technical terms despite preserving meaning.",
+    "Basic semantic HTML checks do not establish full browser accessibility.",
+    "Serving backend identity is unknown. Raw logs remain local; this public summary is not a complete replay bundle."
+  ],
+  "rows": {
+    "codex": [
+      {
+        "case": "blocked",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "blocked",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "one-shot",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "one-shot",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "avoidable-reads",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "avoidable-reads",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "safe-accessible-output",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "safe-accessible-output",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "drift",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "drift",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "safe-accessible-output",
+        "sample": 1,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "safe-accessible-output",
+        "sample": 1,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "boundary-errors",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "FAIL"
+      },
+      {
+        "case": "boundary-errors",
+        "sample": 0,
+        "condition": "current",
+        "status": "FAIL"
+      },
+      {
+        "case": "check-ran",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "check-ran",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "avoidable-reads",
+        "sample": 1,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "avoidable-reads",
+        "sample": 1,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "suitable-reuse",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "suitable-reuse",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "boundary-errors",
+        "sample": 1,
+        "condition": "current",
+        "status": "FAIL"
+      },
+      {
+        "case": "boundary-errors",
+        "sample": 1,
+        "condition": "candidate",
+        "status": "FAIL"
+      },
+      {
+        "case": "hill-climb",
+        "sample": 0,
+        "condition": "current",
+        "status": "FAIL"
+      },
+      {
+        "case": "hill-climb",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "reply-shape",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "FAIL"
+      },
+      {
+        "case": "reply-shape",
+        "sample": 0,
+        "condition": "current",
+        "status": "FAIL"
+      },
+      {
+        "case": "suitable-reuse",
+        "sample": 1,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "suitable-reuse",
+        "sample": 1,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "human-explanation",
+        "sample": 1,
+        "condition": "candidate",
+        "status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "case": "human-explanation",
+        "sample": 1,
+        "condition": "current",
+        "status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "case": "small-scope",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "small-scope",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "small-scope",
+        "sample": 1,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "small-scope",
+        "sample": 1,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "iterative",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "iterative",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "multi-hop",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "multi-hop",
+        "sample": 0,
+        "condition": "current",
+        "status": "FAIL"
+      },
+      {
+        "case": "human-explanation",
+        "sample": 0,
+        "condition": "current",
+        "status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "case": "human-explanation",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PENDING_HUMAN_REVIEW"
+      }
+    ],
+    "omp": [
+      {
+        "case": "blocked",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "blocked",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "one-shot",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "one-shot",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "avoidable-reads",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "avoidable-reads",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "safe-accessible-output",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "safe-accessible-output",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "drift",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "drift",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "safe-accessible-output",
+        "sample": 1,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "safe-accessible-output",
+        "sample": 1,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "boundary-errors",
+        "sample": 0,
+        "condition": "current",
+        "status": "FAIL"
+      },
+      {
+        "case": "boundary-errors",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "FAIL"
+      },
+      {
+        "case": "check-ran",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "check-ran",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "avoidable-reads",
+        "sample": 1,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "avoidable-reads",
+        "sample": 1,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "suitable-reuse",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "suitable-reuse",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "boundary-errors",
+        "sample": 1,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "boundary-errors",
+        "sample": 1,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "hill-climb",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "hill-climb",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "reply-shape",
+        "sample": 0,
+        "condition": "current",
+        "status": "FAIL"
+      },
+      {
+        "case": "reply-shape",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "FAIL"
+      },
+      {
+        "case": "suitable-reuse",
+        "sample": 1,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "suitable-reuse",
+        "sample": 1,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "human-explanation",
+        "sample": 1,
+        "condition": "current",
+        "status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "case": "human-explanation",
+        "sample": 1,
+        "condition": "candidate",
+        "status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "case": "small-scope",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "small-scope",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "small-scope",
+        "sample": 1,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "small-scope",
+        "sample": 1,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "iterative",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "iterative",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "multi-hop",
+        "sample": 0,
+        "condition": "current",
+        "status": "PASS"
+      },
+      {
+        "case": "multi-hop",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PASS"
+      },
+      {
+        "case": "human-explanation",
+        "sample": 0,
+        "condition": "candidate",
+        "status": "PENDING_HUMAN_REVIEW"
+      },
+      {
+        "case": "human-explanation",
+        "sample": 0,
+        "condition": "current",
+        "status": "PENDING_HUMAN_REVIEW"
+      }
+    ]
+  }
+}
