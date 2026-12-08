@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="780" viewBox="0 0 1000 780" role="img" aria-labelledby="title desc">
+<title id="title">The task loop</title><desc id="desc">Inspect the request and evidence, build the smallest complete solution, check actual results, then deliver. Failed checks return to repair. Safe attempts remain within permission and user limits.</desc>
+<metadata>{&quot;design&quot;: &quot;antialgorithm&quot;, &quot;revision&quot;: &quot;573a3f0d07f40d5ed36ca72d6e36a3149e4edd59&quot;, &quot;seed&quot;: {&quot;method&quot;: &quot;glitched video frame&quot;, &quot;color&quot;: &quot;the colors of a machine screen&quot;, &quot;layout&quot;: &quot;one big shape and nothing else&quot;, &quot;type&quot;: &quot;type set vertically&quot;, &quot;verb&quot;: &quot;carry a task through checks&quot;, &quot;scale&quot;: &quot;one prompt to verified result&quot;, &quot;setting&quot;: &quot;agent workspace&quot;, &quot;region&quot;: &quot;portable developer tools&quot;, &quot;anchor&quot;: &quot;yeet skill&quot;}}</metadata>
+<rect width="1000" height="780" fill="#0a1822"/>
+<line x1="0" y1="24" x2="142" y2="24" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="56" x2="142" y2="56" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="88" x2="142" y2="88" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="120" x2="142" y2="120" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="152" x2="142" y2="152" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="184" x2="142" y2="184" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="216" x2="142" y2="216" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="248" x2="142" y2="248" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="280" x2="142" y2="280" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="312" x2="142" y2="312" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="344" x2="142" y2="344" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="376" x2="142" y2="376" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="408" x2="142" y2="408" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="440" x2="142" y2="440" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="472" x2="142" y2="472" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="504" x2="142" y2="504" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="536" x2="142" y2="536" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="568" x2="142" y2="568" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="600" x2="142" y2="600" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="632" x2="142" y2="632" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="664" x2="142" y2="664" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="696" x2="142" y2="696" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="728" x2="142" y2="728" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="760" x2="142" y2="760" stroke="#133446" stroke-width="2" />
+<path d="M150 0V758H1000" fill="none" stroke="#29495e" stroke-width="2"/>
+<path d="M0 18H142V68H151" fill="none" stroke="#71edff" stroke-width="4"/>
+<path d="M151 752H215" fill="none" stroke="#ff8296" stroke-width="5"/>
+<text x="103" y="728" font-size="53" fill="#71edff" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" transform="rotate(-90 103 728)">WORK</text>
+<text x="194" y="64" font-size="34" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="700" >Read. Build. Check. Carry it through.</text>
+<path d="M230 145V696H927" fill="none" stroke="#71edff" stroke-width="8"/>
+<path d="M927 696l-20 -13v26z" fill="#71edff"/>
+<path d="M230 451H181V290H230" fill="none" stroke="#ffce79" stroke-width="4"/>
+<path d="M230 290l-15 -9v18z" fill="#ffce79"/>
+<circle cx="230" cy="134" r="14" fill="#0a1822" stroke="#71edff" stroke-width="6"/>
+<text x="279" y="148" font-size="43" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="700" >Inspect</text>
+<text x="279" y="196" font-size="28" fill="#acc2d2" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Read the request, rules and real inputs.</text>
+<circle cx="230" cy="295" r="14" fill="#0a1822" stroke="#71edff" stroke-width="6"/>
+<text x="279" y="309" font-size="43" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="700" >Build</text>
+<text x="279" y="357" font-size="28" fill="#acc2d2" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Choose the smallest complete solution.</text>
+<circle cx="230" cy="456" r="14" fill="#0a1822" stroke="#71edff" stroke-width="6"/>
+<text x="279" y="470" font-size="43" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="700" >Check</text>
+<text x="279" y="518" font-size="28" fill="#acc2d2" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Observe the result; repair failed checks.</text>
+<circle cx="230" cy="617" r="14" fill="#0a1822" stroke="#71edff" stroke-width="6"/>
+<text x="279" y="631" font-size="43" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="700" >Deliver</text>
+<text x="279" y="679" font-size="28" fill="#acc2d2" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Leave the result ready to use.</text>
+<text x="278" y="731" font-size="24" fill="#ffce79" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Try another safe route while permission and limits allow.</text>
+</svg>

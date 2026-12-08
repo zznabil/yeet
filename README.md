@@ -1,72 +1,164 @@
-# yeet
+**TL;DR:** yeet guides an agent from your request to a checked result; this README shows the workflow, permission limits and evidence.
 
-One skill. Prompt to verified result. Humans steer; agents own execution.
+![yeet: a portable agent skill, from your prompt to a verified result](assets/readme/hero.svg)
 
-Steadfast, unremitting, resolute: errors are state, not stop signals.
+[Install](#install) · [Invoke](#invoke) · [Evidence](#evidence) · [Maintain](#maintain) · [MIT licence](LICENSE)
 
-Spec-driven, without proposal rounds, phase commands or task-file rituals.
-Works for one-shot tasks and iterative work. No CLI, runtime, hooks or dependencies.
+## Work
 
-Instructions favour readable solutions, suitable existing code and low avoidable delay, while keeping required checks and protections.
-Human communication defaults to everyday language; exact technical text and meaning remain intact.
+![Inspect the request and evidence, build the smallest complete solution, check actual results, then deliver; failed checks return to repair](assets/readme/workflow.svg)
+
+## Boundaries
+
+![ACT inside clear permission; ASK for unavailable facts, your choices or required approval; DO NOT ACT on speculative or unrelated work](assets/readme/boundaries.svg)
+
+<details>
+<summary>Working limits</summary>
+
+### Scope
+
+The agent MUST honour question-only, plan-only and read-only requests.
+Existing tools and an active host determine what the agent can do; the skill does not enforce obedience.
+
+### Permission
+
+The agent MUST obtain required permission before deletion, publication, spending or production changes.
+Project rules and exact prior grants still apply.
+
+### Completion
+
+The agent MUST report missing evidence, failed checks and blockers.
+For short tasks, the spec stays in context; longer work MAY use [typed records](skills/yeet/scripts/record.py) in `.yeet/`.
+Records MUST stay within their file limits; the agent MUST move completed records to `.yeet/archive/`.
+No proposal round, phase command or task-file ritual is required.
+
+</details>
 
 ## Install
 
-Copy [`skills/yeet`](skills/yeet/SKILL.md), including `agents/`, into a skill directory your agent supports:
+You MUST copy the complete [`skills/yeet`](skills/yeet) folder, including `agents/` and `scripts/`, to your host's skill directory.
 
-- Codex or OMP: `~/.agents/skills/yeet/`
-- Claude Code: `~/.claude/skills/yeet/`
-- Other agents: their documented skill directory.
+| Host | Destination |
+| :--- | :--- |
+| Codex or OMP | `~/.agents/skills/yeet/` |
+| Claude Code | `~/.claude/skills/yeet/` |
+| Other agents | Their documented skill directory |
 
-Restart or reload skills if your host requires it. Confirm `yeet` appears in its skill list.
-Installation does not change your project's rules or grant permissions.
+You MUST restart or reload skills if your host requires it.
+You SHOULD confirm `yeet` appears in the host's skill list.
 
-## Use
+## Invoke
 
-- Manual: `$yeet fix this bug and verify the result` in Codex; `/skill:yeet …` in OMP; `/yeet …` in hosts with slash skills.
-- Automatic: ask for an outcome normally. The description supports agent selection; the Codex adapter permits implicit invocation. Actual selection depends on the host and model—not guaranteed by a Markdown file.
+| Host | Example |
+| :--- | :--- |
+| Codex | `$yeet fix this bug and verify the result` |
+| OMP | `/skill:yeet fix this bug and verify the result` |
+| Hosts with slash skills | `/yeet fix this bug and verify the result` |
 
-Give the outcome and hard constraints. Add checks, budget or approval limits when needed.
-The agent inspects context, forms a compact spec, executes, checks and repairs.
-Routine choices stay with the agent. Only blocking intent, unavailable facts and required approvals return to you, bundled into one question.
-Finished work arrives ready to use: where it is, how to run or open it, and whether anything is left for you.
+You MAY use an ordinary request for automatic selection; the host and model decide whether to select yeet.
+You SHOULD give the outcome and hard constraints; you MAY add a budget, check or approval limit.
 
-For short work, the spec stays in context. Longer work may write records in `.yeet/`.
-Records are typed Python literal files (AST-parseable, basedpyright-checked; schema in `skills/yeet/scripts/record.py`), each at most 200 non-blank lines or 500 words. Overflow continues in a linked file; done records go to `.yeet/archive/`.
-No required new documents. Question-only, plan-only and read-only requests retain those limits.
+## Replies
 
-## Limits
+![Start with the result, show evidence and limits, then name the next owner; preserve exact code, paths, errors and numbers](assets/readme/replies.svg)
 
-A skill guides behaviour; it cannot enforce obedience, supply tools or survive a stopped host.
-Autonomy does not permit unauthorised deletion, publication, spending or production changes.
-The agent must report missing evidence, failed checks and blockers—not claim completion.
+## Evidence
+
+![Engineering pilot: Codex records thirteen versus fifteen automated passes; OMP ties at sixteen; human cases receive separate completed reviews, with no proven overall gain](assets/readme/evidence.svg)
+
+[Pilot data and limits](tools/reports/engineering-2026-12-08.json) · [Historical trials and pass conditions](tools/TRIALS.md)
+
+<details>
+<summary>How to read the evidence</summary>
+
+### Comparison limits
+
+The pilot does not establish broad reliability, faster execution or reliable improvement from the new instructions.
+Both versions preserve meaning but still use unexplained technical terms.
+Synthetic-token wording and newline handling weaken some task conclusions.
+Runtime efforts differ; earlier setup failures and invalidated runs remain separate.
+
+### Coverage limits
+
+The validator checks package shape, metadata, links and rule coverage; it does not prove agent behaviour.
+Basic HTML checks do not establish full browser accessibility.
+Serving model identity and some confinement claims remain unproven; the linked data records the limits.
+
+</details>
 
 ## Maintain
 
-Python 3.10+; standard library only:
+<details>
+<summary>Package checks</summary>
+
+### Requirements
+
+Package checks require Python 3.10+ and the standard library.
+
+### Commands
 
 ```text
 python tools/validate_skill.py
 python tools/test_checks.py
-python tools/evaluate_skill.py
-python skills/yeet/scripts/check_record.py .yeet   # optional: check a project's records
-basedpyright -p .yeet                              # optional: LSP/type check of records
 ```
 
-The validator checks package shape, metadata, local links and required rule coverage.
-It does not prove agent behaviour. Optional live trials require Windows and Codex native MXC for oracle checks.
-Choose the trialed agent with `YEET_TRIAL_AGENT` (never OMP):
+### Optional record checks
 
-| `YEET_TRIAL_AGENT` | Agent, signed in | Default model |
+Records MUST be typed Python literals, parseable by `ast`, with no runtime effects.
+Each file MUST contain at most 200 non-blank lines or 500 words; linked continuation files hold overflow.
+
+```text
+python skills/yeet/scripts/check_record.py .yeet
+basedpyright -p .yeet
+```
+
+</details>
+
+<details>
+<summary>Published live-trial runner</summary>
+
+### Requirements
+
+Live trials require Windows, Codex native MXC for isolated checks, and a signed-in agent under test.
+Confinement checks MUST fail closed.
+The published runner supports `agy` and `claude`; the OMP pilot uses a separate experimental runner.
+
+### Configuration
+
+| `YEET_TRIAL_AGENT` | Agent | Default model |
 | :--- | :--- | :--- |
 | `agy` (default) | Antigravity CLI | `gemini-4-hydrogen-high` |
 | `claude` | Claude Code | `claude-sonnet-5-5`, effort `medium` |
 
-Override the model with `YEET_TRIAL_MODEL` and the Claude Code effort with `YEET_TRIAL_EFFORT`.
-Run one suite at a time. Claude Code has no OS sandbox on native Windows. Confinement checks fail closed.
-See [`tools/TRIALS.md`](tools/TRIALS.md) for pass conditions, results and evidence limits.
+You MAY override the model with `YEET_TRIAL_MODEL` and Claude Code effort with `YEET_TRIAL_EFFORT`.
+Claude Code has no OS sandbox on native Windows.
 
-Update: inspect the new skill, then replace the installed `yeet` folder. No automatic updates.
-Uninstall: remove that installed folder; leave project work untouched.
+### Command
+
+You MUST run one suite at a time.
+
+```text
+python tools/evaluate_skill.py
+```
+
+</details>
+
+<details>
+<summary>Update or uninstall</summary>
+
+### Update
+
+You MUST inspect the new skill before replacing the installed `yeet` folder.
+Updates are manual.
+
+### Uninstall
+
+You MAY remove the installed `yeet` folder; project work MUST remain untouched.
+
+</details>
 
 [Design sources](CREDITS.md) · [Changes](CHANGELOG.md) · [MIT licence](LICENSE)
+
+**Next**
+
+1. you: Install the skill and give it the outcome you need.

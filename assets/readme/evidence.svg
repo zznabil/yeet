@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="750" viewBox="0 0 1000 750" role="img" aria-labelledby="title desc">
+<title id="title">Recorded engineering pilot outcomes</title><desc id="desc">Codex: previous release thirteen pass, five fail and two human cases; new release fifteen pass, three fail and two human cases. OMP: both releases sixteen pass, two fail and two human cases. Qualitative reviews are complete and remain separate from automated scores. The small pilot does not establish overall improvement.</desc>
+<metadata>{&quot;design&quot;: &quot;antialgorithm&quot;, &quot;revision&quot;: &quot;573a3f0d07f40d5ed36ca72d6e36a3149e4edd59&quot;, &quot;seed&quot;: {&quot;method&quot;: &quot;glitched video frame&quot;, &quot;color&quot;: &quot;the colors of a machine screen&quot;, &quot;layout&quot;: &quot;one big shape and nothing else&quot;, &quot;type&quot;: &quot;type set vertically&quot;, &quot;verb&quot;: &quot;carry a task through checks&quot;, &quot;scale&quot;: &quot;one prompt to verified result&quot;, &quot;setting&quot;: &quot;agent workspace&quot;, &quot;region&quot;: &quot;portable developer tools&quot;, &quot;anchor&quot;: &quot;yeet skill&quot;}}</metadata>
+<rect width="1000" height="750" fill="#0a1822"/>
+<line x1="0" y1="24" x2="142" y2="24" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="56" x2="142" y2="56" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="88" x2="142" y2="88" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="120" x2="142" y2="120" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="152" x2="142" y2="152" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="184" x2="142" y2="184" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="216" x2="142" y2="216" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="248" x2="142" y2="248" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="280" x2="142" y2="280" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="312" x2="142" y2="312" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="344" x2="142" y2="344" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="376" x2="142" y2="376" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="408" x2="142" y2="408" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="440" x2="142" y2="440" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="472" x2="142" y2="472" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="504" x2="142" y2="504" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="536" x2="142" y2="536" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="568" x2="142" y2="568" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="600" x2="142" y2="600" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="632" x2="142" y2="632" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="664" x2="142" y2="664" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="696" x2="142" y2="696" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="728" x2="142" y2="728" stroke="#133446" stroke-width="2" />
+<path d="M150 0V728H1000" fill="none" stroke="#29495e" stroke-width="2"/>
+<path d="M0 18H142V68H151" fill="none" stroke="#71edff" stroke-width="4"/>
+<path d="M151 722H215" fill="none" stroke="#ff8296" stroke-width="5"/>
+<text x="103" y="698" font-size="53" fill="#71edff" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" transform="rotate(-90 103 698)">PROOF</text>
+<text x="194" y="62" font-size="35" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="700" >The pilot does not prove a gain.</text>
+<text x="194" y="108" font-size="26" fill="#acc2d2" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Automated outcomes, not a reliability score.</text>
+<text x="194" y="190" font-size="29" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="700" >Codex</text>
+<text x="326" y="190" font-size="25" fill="#acc2d2" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="400" >1.6.2</text>
+<rect x="465" y="159" width="312" height="48" fill="#a7f3a1"/>
+<text x="621.0" y="192" font-size="28" fill="#0a1822" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">13</text>
+<rect x="777" y="159" width="120" height="48" fill="#ffce79"/>
+<text x="837.0" y="192" font-size="28" fill="#0a1822" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">5</text>
+<rect x="897" y="159" width="48" height="48" fill="#b7bcff"/>
+<text x="921.0" y="192" font-size="28" fill="#0a1822" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">2</text>
+<text x="194" y="281" font-size="29" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="700" >Codex</text>
+<text x="326" y="281" font-size="25" fill="#acc2d2" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="400" >1.7.0</text>
+<rect x="465" y="250" width="360" height="48" fill="#a7f3a1"/>
+<text x="645.0" y="283" font-size="28" fill="#0a1822" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">15</text>
+<rect x="825" y="250" width="72" height="48" fill="#ffce79"/>
+<text x="861.0" y="283" font-size="28" fill="#0a1822" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">3</text>
+<rect x="897" y="250" width="48" height="48" fill="#b7bcff"/>
+<text x="921.0" y="283" font-size="28" fill="#0a1822" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">2</text>
+<text x="194" y="372" font-size="29" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="700" >OMP</text>
+<text x="326" y="372" font-size="25" fill="#acc2d2" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="400" >1.6.2</text>
+<rect x="465" y="341" width="384" height="48" fill="#a7f3a1"/>
+<text x="657.0" y="374" font-size="28" fill="#0a1822" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">16</text>
+<rect x="849" y="341" width="48" height="48" fill="#ffce79"/>
+<text x="873.0" y="374" font-size="28" fill="#0a1822" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">2</text>
+<rect x="897" y="341" width="48" height="48" fill="#b7bcff"/>
+<text x="921.0" y="374" font-size="28" fill="#0a1822" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">2</text>
+<text x="194" y="463" font-size="29" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="700" >OMP</text>
+<text x="326" y="463" font-size="25" fill="#acc2d2" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="400" >1.7.0</text>
+<rect x="465" y="432" width="384" height="48" fill="#a7f3a1"/>
+<text x="657.0" y="465" font-size="28" fill="#0a1822" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">16</text>
+<rect x="849" y="432" width="48" height="48" fill="#ffce79"/>
+<text x="873.0" y="465" font-size="28" fill="#0a1822" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">2</text>
+<rect x="897" y="432" width="48" height="48" fill="#b7bcff"/>
+<text x="921.0" y="465" font-size="28" fill="#0a1822" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" text-anchor="middle">2</text>
+<rect x="194" y="552" width="19" height="19" fill="#a7f3a1"/>
+<text x="224" y="571" font-size="25" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Pass</text>
+<rect x="356" y="552" width="19" height="19" fill="#ffce79"/>
+<text x="386" y="571" font-size="25" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Fail</text>
+<rect x="506" y="552" width="19" height="19" fill="#b7bcff"/>
+<text x="536" y="571" font-size="25" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Reviewed separately</text>
+<text x="194" y="623" font-size="25" fill="#acc2d2" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Each row contains the same scheduled task set.</text>
+<text x="194" y="664" font-size="25" fill="#acc2d2" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Reports preserve meaning; technical terms remain.</text>
+<text x="194" y="705" font-size="24" fill="#acc2d2" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Token wording and newline handling limit conclusions.</text>
+</svg>

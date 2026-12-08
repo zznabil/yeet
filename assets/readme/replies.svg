@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" role="img" aria-labelledby="title desc">
+<title id="title">Human replies use everyday language</title><desc id="desc">Start with one brief result or decision. Support it with what was checked, what failed and what remains unknown. End with a named next owner or Next: none. Preserve exact code, paths and errors.</desc>
+<metadata>{&quot;design&quot;: &quot;antialgorithm&quot;, &quot;revision&quot;: &quot;573a3f0d07f40d5ed36ca72d6e36a3149e4edd59&quot;, &quot;seed&quot;: {&quot;method&quot;: &quot;glitched video frame&quot;, &quot;color&quot;: &quot;the colors of a machine screen&quot;, &quot;layout&quot;: &quot;one big shape and nothing else&quot;, &quot;type&quot;: &quot;type set vertically&quot;, &quot;verb&quot;: &quot;carry a task through checks&quot;, &quot;scale&quot;: &quot;one prompt to verified result&quot;, &quot;setting&quot;: &quot;agent workspace&quot;, &quot;region&quot;: &quot;portable developer tools&quot;, &quot;anchor&quot;: &quot;yeet skill&quot;}}</metadata>
+<rect width="1000" height="600" fill="#0a1822"/>
+<line x1="0" y1="24" x2="142" y2="24" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="56" x2="142" y2="56" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="88" x2="142" y2="88" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="120" x2="142" y2="120" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="152" x2="142" y2="152" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="184" x2="142" y2="184" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="216" x2="142" y2="216" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="248" x2="142" y2="248" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="280" x2="142" y2="280" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="312" x2="142" y2="312" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="344" x2="142" y2="344" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="376" x2="142" y2="376" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="408" x2="142" y2="408" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="440" x2="142" y2="440" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="472" x2="142" y2="472" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="504" x2="142" y2="504" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="536" x2="142" y2="536" stroke="#133446" stroke-width="2" />
+<line x1="0" y1="568" x2="142" y2="568" stroke="#133446" stroke-width="2" />
+<path d="M150 0V578H1000" fill="none" stroke="#29495e" stroke-width="2"/>
+<path d="M0 18H142V68H151" fill="none" stroke="#71edff" stroke-width="4"/>
+<path d="M151 572H215" fill="none" stroke="#ff8296" stroke-width="5"/>
+<text x="103" y="548" font-size="53" fill="#71edff" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" transform="rotate(-90 103 548)">WORDS</text>
+<text x="194" y="67" font-size="35" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="700" >Everyday language is the default.</text>
+<text x="194" y="159" font-size="54" fill="#71edff" font-family="Consolas,DejaVu Sans Mono,monospace" font-weight="700" >TL;DR</text>
+<text x="194" y="204" font-size="29" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >The result or decision, in one sentence.</text>
+<line x1="194" y1="244" x2="944" y2="244" stroke="#496276" stroke-width="2" />
+<text x="194" y="308" font-size="43" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="700" >Evidence</text>
+<text x="194" y="354" font-size="29" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Show checks, failures and what stays unknown.</text>
+<line x1="194" y1="393" x2="944" y2="393" stroke="#496276" stroke-width="2" />
+<text x="194" y="457" font-size="43" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="700" >Next</text>
+<text x="194" y="502" font-size="29" fill="#f0f8ff" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Name you or agent, or close with Next: none.</text>
+<text x="194" y="550" font-size="24" fill="#acc2d2" font-family="Segoe UI,DejaVu Sans,Arial,sans-serif" font-weight="400" >Code, paths, errors, labels and numbers stay exact.</text>
+</svg>
