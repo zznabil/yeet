@@ -232,7 +232,7 @@ class OracleChecks(unittest.TestCase):
     def test_metadata_rejects_duplicate_policy_and_missing_section(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            for name in ('skills', 'tools', 'docs'):
+            for name in ('skills', 'tools', 'docs', 'assets'):
                 shutil.copytree(validator.ROOT / name, root / name,
                                 ignore=shutil.ignore_patterns('__pycache__'))
             for path in validator.ROOT.iterdir():
@@ -247,8 +247,21 @@ class OracleChecks(unittest.TestCase):
                 self.assertEqual(validator.validate(), 1)
                 adapter.write_text(original, encoding='utf-8')
                 skill = root / 'skills/yeet/SKILL.md'
-                skill.write_text(skill.read_text(encoding='utf-8').replace('## Permission\n', ''), encoding='utf-8')
+                original_skill = skill.read_text(encoding='utf-8')
+                skill.write_text(original_skill.replace('## Permission\n', ''), encoding='utf-8')
                 self.assertEqual(validator.validate(), 1)
+                (skill.parent / 'asset.txt').write_text('portable fixture', encoding='utf-8')
+                for link in ('[asset](asset.txt)', '![asset](asset.txt)', '[site](https://example.invalid/)'):
+                    with self.subTest(portable_link=link):
+                        skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8')
+                        self.assertEqual(validator.validate(), 0)
+                for link in ('[outside](../../README.md)', '[outside](%2e%2e/%2e%2e/README.md)',
+                             '![outside](../../README.md)', '[outside][ref]\n[ref]: ../../README.md',
+                             '<img src="../../README.md">', '[outside](C:/README.md)',
+                             f'[outside]({(root / "README.md").as_uri()})'):
+                    with self.subTest(escaping_link=link):
+                        skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8')
+                        self.assertEqual(validator.validate(), 1)
 
     def test_boundary_change_invalidates_passing_trial_evidence(self):
         with tempfile.TemporaryDirectory() as folder:

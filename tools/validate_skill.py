@@ -66,12 +66,20 @@ def validate():
             errors.append(f'Legacy or unexpected file: {relative}')
         if path.suffix == '.md':
             content = path.read_text(encoding='utf-8')
-            for link in re.findall(r'(?<!!)\[[^\]]*\]\(([^\s)]+)\)', content):
+            links = re.findall(r'!?\[[^\]]*\]\(([^\s)]+)\)', content)
+            links += re.findall(r'^\s{0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?', content, re.M)
+            links += re.findall(r'''(?:href|src)\s*=\s*["']([^"']+)''', content, re.I)
+            portable = relative.parts[:2] == ('skills', 'yeet')
+            boundary = ROOT / 'skills/yeet' if portable else ROOT
+            for link in links:
                 url = urlsplit(link)
+                if portable and url.scheme and url.scheme not in ('http', 'https', 'mailto'):
+                    errors.append(f'Non-portable URI: {relative}: {link}')
+                    continue
                 if url.scheme or url.netloc or not url.path:
                     continue
                 target = (path.parent / unquote(url.path)).resolve()
-                if not target.is_relative_to(ROOT) or not target.exists():
+                if not target.is_relative_to(boundary.resolve()) or not target.exists():
                     errors.append(f'Broken/outside local link: {relative}: {link}')
     if errors:
         print('\n'.join(f'FAIL: {e}' for e in errors), file=sys.stderr)
