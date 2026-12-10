@@ -1,8 +1,9 @@
 {
   "date": "2026-12-10",
-  "status": "Local portable-link successor; focused static checks apply to the successor; paid host evidence below remains historical",
+  "status": "Frozen safeguard successor; static checks apply to the successor; all earlier host and loopback results retain their original hashes",
   "host_tested_skill_sha256": "7e0c8354cd7a8b4dbd799bb8b92285c77f389056cbc8bca6aed43c624048f60d",
-  "successor_skill_sha256": "5f7a1042a7c61c5baa2c907af34e29ed02675e20394cf830fbd6e42d28ce1a9e",
+  "successor_skill_sha256": "226c85201d541611de213a8c28694e568bd263dfa873cc91e89f50f772005f64",
+  "previous_successor_skill_sha256": "5f7a1042a7c61c5baa2c907af34e29ed02675e20394cf830fbd6e42d28ce1a9e",
   "scope": "No yeet quota limiter, replacement iteration/token/spending cap, public write, install update, provider change or permission relaxation",
   "changes": [
     "Evidence-led experiments and pivots continue through useful safe routes; explicit user limits and provider enforcement remain boundaries",
@@ -17,11 +18,12 @@
     "historical_pre_council_limiter_free": {"loaded_bytes": 5496, "loaded_words": 820, "tokens": 1065, "portable_bytes": 10461},
     "historical_round3": {"loaded_bytes": 5818, "loaded_words": 864, "tokens": 1121, "portable_bytes": 6034, "kernel_words": 313},
     "historical_round4": {"loaded_bytes": 6002, "loaded_words": 889, "tokens": 1154, "portable_bytes": 6218, "kernel_words": 321},
-    "current": {"loaded_bytes": 6054, "loaded_words": 895, "tokens": 1163, "portable_bytes": 6270, "kernel_words": 321, "repository_provenance_bytes": 4749},
-    "reduction_percent_from_1_7_0": {"loaded_bytes": 53.33, "loaded_words": 54.43, "tokens": 58.32, "portable_bytes": 61.86},
-    "portable_plus_repository_provenance_bytes": 11019,
+    "historical_d77ddde46e": {"loaded_bytes": 6054, "loaded_words": 895, "tokens": 1163, "portable_bytes": 6270, "kernel_words": 321},
+    "current": {"loaded_bytes": 6052, "loaded_words": 895, "tokens": 1166, "portable_bytes": 6268, "kernel_words": 321, "repository_provenance_bytes": 4749},
+    "reduction_percent_from_1_7_0": {"loaded_bytes": 53.35, "loaded_words": 54.43, "tokens": 58.21, "portable_bytes": 61.87},
+    "portable_plus_repository_provenance_bytes": 11017,
     "maintainer_verification_guide_bytes": 14914,
-    "portable_plus_provenance_and_verification_guide_bytes": 25933,
+    "portable_plus_provenance_and_verification_guide_bytes": 25931,
     "limits": "Retained-material totals separately expose provenance and the optional maintainer guide; no total-repository size reduction is claimed"
   },
   "historical_round3_static_checks": [
@@ -96,7 +98,7 @@
     "focused_check_commands": ["python tools/validate_skill.py", "python tools/test_checks.py"],
     "link_cases": "18 valid and 22 escaping cases cover titles, whitespace padding, angle destinations, single/multiline Markdown image/reference destinations and quoted/unquoted HTML",
     "outgoing_scope": "Review all outgoing changes, including accidentally included files, while excluding unrelated local work",
-    "verification_route": "docs/host-verification.md; model-free external-fixture preparation; one proposed Codex behavioural turn and zero Claude turns; no inference authorised",
+    "verification_route": "Use safeguard_successor.route; earlier transport recipes and paid results are historical, not successor verification",
     "native_oracle": "Candidate quote, native loading and fallback scored independently; successful ordinary skill reads confound native attribution but must not interrupt safe fallback",
     "approval_policy": "Codex approvalPolicy never; Claude permission-prompts none; deny and record approval requests; no escalation",
     "owner_trial_approval": "Historical coordinator message msg_20fe39f503a7 authorises the two round-6 trials already consumed; no current inference authorisation",
@@ -105,5 +107,20 @@
     "exact_local_evidence": "Ignored trial-results/lean-harness/model-free-preflight.json and model-free-preflight-pwsh.json",
     "codex_only_preflight": {"evidence": "trial-results/lean-harness/round7-model-free/report.json", "model_calls": 0, "proposed_codex_turns": 1, "proposed_claude_turns": 0, "native_loading": "unverified without inference", "controls": "Exact discovery, named MXC profile, denied skill/source reads and writes, readable fresh fallback, supported explicit native shell selector"}
   },
-  "next_gate": "Fresh owner approval for exactly one proposed Codex-only behavioural turn; attribution failure alone does not stop safe fallback; no automatic retry, publication or install changes"
+  "safeguard_successor": {
+    "change": "Capture restorable state, including unsaved work, before closing or restarting anything the user has open; stop if preservation is unavailable; verify restoration afterwards",
+    "approval": "Separate exact-target approval requirements remain unchanged; preservation is not permission",
+    "concision": "Remove duplicated opening ownership/native-reasoning wording; ownership remains in the description and native reasoning in Act; retain the unchanged 900-word static budget",
+    "coverage": "Existing validator checks closing, restarting, unsaved state, restoration and stopping concepts; existing negative coverage cases do not pin whole sentences",
+    "successor_host_calls": 0,
+    "unchanged_evidence": "Rounds 6, 8, 9 and 10 bind 5f7a1042a7c61c5baa2c907af34e29ed02675e20394cf830fbd6e42d28ce1a9e, not this successor; round-9 loader mechanism and round-10 live behaviour remain historical evidence",
+    "route": [
+      "Two model-free loopback captures: explicit selection and omitted-selection control under ordinary read-only, active profile null and tool network off; do not use the restrictive probe profile for native preload",
+      "Compare the exact new full-file hash; for any later live quote oracle, pin the new closing/restarting safeguard and restoration sentence outside the prompt, not the unchanged outgoing-change sentence",
+      "If behavioural evidence is needed, use one targeted read-only host scenario turn covering recoverable unsaved work, unpreservable state and missing exact approval; do not count scenario answers as actual UI restoration",
+      "Actual restoration needs a separately authorised disposable owned session with unsaved content, observed before/after state and refusal when preservation fails; never close real user work for this check"
+    ],
+    "limits": "Static coverage proves wording concepts, not obedience; no successor loading, approval refusal or real restoration is claimed"
+  },
+  "next_gate": "Review the frozen safeguard successor and its focused static results; use the bounded successor route only when requested; no publication or install changes"
 }

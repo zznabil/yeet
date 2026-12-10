@@ -250,6 +250,12 @@ class OracleChecks(unittest.TestCase):
                 original_skill = skill.read_text(encoding='utf-8')
                 skill.write_text(original_skill.replace('## Permission\n', ''), encoding='utf-8')
                 self.assertEqual(validator.validate(), 1)
+                permission = original_skill.split('## Permission\n', 1)[1].split('\n## ', 1)[0]
+                for coverage in validator.REQUIRED['Permission']:
+                    with self.subTest(missing_permission_coverage=coverage):
+                        incomplete = original_skill.replace(permission, permission.replace(coverage, ''))
+                        skill.write_text(incomplete, encoding='utf-8')
+                        self.assertEqual(validator.validate(), 1)
                 (skill.parent / 'asset.txt').write_text('portable fixture', encoding='utf-8')
                 for link in ('[asset](asset.txt)', '![asset](asset.txt)', '[site](https://example.invalid/)',
                              '[asset](asset.txt "caption")', "[asset](asset.txt 'caption')",

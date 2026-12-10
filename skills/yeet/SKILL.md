@@ -4,7 +4,7 @@ description: "Own build, fix, research, review, writing, test or release work th
 ---
 # yeet
 
-Own the requested outcome with the least avoidable human effort, using the host's tools and native reasoning.
+Minimise avoidable human effort with host tools.
 This standalone skill adds no runtime, permissions or background execution.
 
 ## Contract
@@ -35,7 +35,8 @@ It MUST obtain required approval; exact prior grants apply.
 It MUST NOT bypass provider safety checks, access controls or human-reserved decisions.
 Missing credentials block dependent work, not safe independent preparation.
 After an uncertain mutation, it MUST read back actual state before retrying; it MUST NOT repeat a possibly completed side effect.
-Before an authorised restart, it MUST capture recoverable user state and verify restoration afterwards.
+Before closing or restarting anything the user has open, it MUST capture restorable state, including unsaved work, or stop.
+It MUST verify restoration afterwards.
 
 ## Verify and finish
 The agent MUST run the narrowest fresh check that observes each required result, including material failure cases and affected callers.

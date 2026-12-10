@@ -11,7 +11,8 @@ IGNORED = {'.git', 'node_modules', '__pycache__', '.venv', 'trial-results'}
 REQUIRED = {
     'Contract': ('outcome', 'scope', 'constraints', 'checks', 'read-only'),
     'Act': ('smallest complete', 'Evidence-led hillclimbing', 'pivot', 'user limits', 'provider enforcement', 'delegate'),
-    'Permission': ('exact target', 'approval', 'read back', 'credentials', 'provider safety'),
+    'Permission': ('exact target', 'approval', 'read back', 'credentials', 'provider safety',
+                   'closing', 'restarting', 'unsaved', 'restoration', 'stop'),
     'Verify and finish': ('fresh check', 'actual UI', 'affected callers', 'real blocker', 'resume'),
     'Words': ('communication kernel', 'one term per concept', 'uncertainty', 'TL;DR', 'one visual per idea'),
 }
