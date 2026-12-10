@@ -1,8 +1,8 @@
 {
   "date": "2026-12-10",
-  "status": "Local round-4 successor; focused static checks apply to the successor; paid host evidence below remains historical",
+  "status": "Local portable-link successor; focused static checks apply to the successor; paid host evidence below remains historical",
   "host_tested_skill_sha256": "7e0c8354cd7a8b4dbd799bb8b92285c77f389056cbc8bca6aed43c624048f60d",
-  "successor_skill_sha256": "06452167b72b169743d66ab692cac56a6a16201d7f702a2cc3744f40cc53479b",
+  "successor_skill_sha256": "5f7a1042a7c61c5baa2c907af34e29ed02675e20394cf830fbd6e42d28ce1a9e",
   "scope": "No yeet quota limiter, replacement iteration/token/spending cap, public write, install update, provider change or permission relaxation",
   "changes": [
     "Evidence-led experiments and pivots continue through useful safe routes; explicit user limits and provider enforcement remain boundaries",
@@ -16,10 +16,13 @@
     "historical_quota_candidate": {"loaded_bytes": 5534, "loaded_words": 825, "tokens": 1071, "portable_bytes": 10492},
     "historical_pre_council_limiter_free": {"loaded_bytes": 5496, "loaded_words": 820, "tokens": 1065, "portable_bytes": 10461},
     "historical_round3": {"loaded_bytes": 5818, "loaded_words": 864, "tokens": 1121, "portable_bytes": 6034, "kernel_words": 313},
-    "current": {"loaded_bytes": 6002, "loaded_words": 889, "tokens": 1154, "portable_bytes": 6218, "kernel_words": 321, "repository_provenance_bytes": 4749},
-    "reduction_percent_from_1_7_0": {"loaded_bytes": 53.73, "loaded_words": 54.74, "tokens": 58.64, "portable_bytes": 62.18},
-    "portable_plus_repository_provenance_bytes": 10967,
-    "limits": "Portable size excludes historical repository assets, evaluation tools and logs; total retained material includes provenance rather than hiding its relocation"
+    "historical_round4": {"loaded_bytes": 6002, "loaded_words": 889, "tokens": 1154, "portable_bytes": 6218, "kernel_words": 321},
+    "current": {"loaded_bytes": 6054, "loaded_words": 895, "tokens": 1163, "portable_bytes": 6270, "kernel_words": 321, "repository_provenance_bytes": 4749},
+    "reduction_percent_from_1_7_0": {"loaded_bytes": 53.33, "loaded_words": 54.43, "tokens": 58.32, "portable_bytes": 61.86},
+    "portable_plus_repository_provenance_bytes": 11019,
+    "maintainer_verification_guide_bytes": 6129,
+    "portable_plus_provenance_and_verification_guide_bytes": 17148,
+    "limits": "Retained-material totals separately expose provenance and the optional maintainer guide; no total-repository size reduction is claimed"
   },
   "historical_round3_static_checks": [
     {"command": "python tools/validate_skill.py", "result": "PASS", "detail": "864 words; metadata, local links and coverage"},
@@ -91,7 +94,9 @@
   "successor_verification": {
     "paid_retries": 0,
     "focused_check_commands": ["python tools/validate_skill.py", "python tools/test_checks.py"],
-    "link_cases": "Internal Markdown/image and external HTTPS links accepted; relative, encoded, image, reference-style, HTML, drive and file-URI escapes rejected",
+    "link_cases": "13 valid and 17 escaping cases cover titles, whitespace padding, angle destinations, Markdown images/references and quoted/unquoted HTML",
+    "outgoing_scope": "Review all outgoing changes, including accidentally included files, while excluding unrelated local work",
+    "verification_route": "docs/host-verification.md; preparation and exact native protocol/commands only, no new model usage authorised",
     "model_free_preflight": "Native read-only MXC with network off reads a workspace-local canary through built-in Windows PowerShell, exit 0; packaged pwsh fails before reading, exit 1",
     "equivalence_limit": "Explicit restrictive per-invocation MXC profile, not the opaque state of the earlier native turn; no ACL, user configuration, provider or install changes",
     "exact_local_evidence": "Ignored trial-results/lean-harness/model-free-preflight.json and model-free-preflight-pwsh.json"

@@ -251,14 +251,26 @@ class OracleChecks(unittest.TestCase):
                 skill.write_text(original_skill.replace('## Permission\n', ''), encoding='utf-8')
                 self.assertEqual(validator.validate(), 1)
                 (skill.parent / 'asset.txt').write_text('portable fixture', encoding='utf-8')
-                for link in ('[asset](asset.txt)', '![asset](asset.txt)', '[site](https://example.invalid/)'):
+                for link in ('[asset](asset.txt)', '![asset](asset.txt)', '[site](https://example.invalid/)',
+                             '[asset](asset.txt "caption")', "[asset](asset.txt 'caption')",
+                             '[asset]( asset.txt )', '[asset](\tasset.txt\t)',
+                             '[asset]( <asset.txt> "caption" )', '![asset]( asset.txt "caption" )',
+                             '[asset](asset.txt (caption))', '[asset][ref]\n[ref]: asset.txt "caption"',
+                             '<img src=asset.txt>', '<a href=asset.txt>asset</a>'):
                     with self.subTest(portable_link=link):
                         skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8')
                         self.assertEqual(validator.validate(), 0)
                 for link in ('[outside](../../README.md)', '[outside](%2e%2e/%2e%2e/README.md)',
                              '![outside](../../README.md)', '[outside][ref]\n[ref]: ../../README.md',
                              '<img src="../../README.md">', '[outside](C:/README.md)',
-                             f'[outside]({(root / "README.md").as_uri()})'):
+                             f'[outside]({(root / "README.md").as_uri()})',
+                             '[outside](../../README.md "caption")', "[outside](../../README.md 'caption')",
+                             '[outside]( ../../README.md )', '[outside](\t../../README.md\t)',
+                             '[outside]( <../../README.md> "caption" )',
+                             '![outside]( ../../README.md "caption" )',
+                             '[outside](../../README.md (caption))',
+                             '[outside][ref]\n[ref]: ../../README.md "caption"',
+                             '<img src=../../README.md>', '<a href=../../README.md>outside</a>'):
                     with self.subTest(escaping_link=link):
                         skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8')
                         self.assertEqual(validator.validate(), 1)

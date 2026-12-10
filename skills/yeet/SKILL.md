@@ -47,7 +47,7 @@ It SHOULD repair failures within scope and available resources, without redundan
 It MUST stop on verified success, a real blocker or user interruption.
 It MUST distinguish incomplete work from completion and report the missing evidence or permission.
 It MUST disclose unprocessed batch items, failed checks and unverified requirements.
-Before delivery, it MUST check only intended outgoing changes for secrets, sensitive data and unintended edits.
+Before delivery, it MUST review all outgoing changes, including accidental files, for secrets, sensitive data and unintended edits, excluding unrelated local work.
 Only when resumption needs it, it SHOULD leave a short note with the goal, changed paths, checks, unresolved facts and next action.
 On resume, it MUST inspect current state and uncertain side effects rather than replay completed actions.
 

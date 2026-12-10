@@ -1,7 +1,9 @@
 """Validate yeet's portable package. Not a behavioural evaluator."""
+from html.parser import HTMLParser
 from pathlib import Path
 import re
 import sys
+import string
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +27,45 @@ def files(root):
             yield from files(child)
         elif child.is_file():
             yield child
+
+
+class _HtmlLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        self.links.extend(value.strip() for name, value in attrs
+                          if name in ('href', 'src') and value is not None)
+
+
+def _markdown_links(content):
+    starts = r'!?\[[^\]]*\]\(\s*|^ {0,3}\[[^\]]+\]:[ \t]*'
+    for match in re.finditer(starts, content, re.M):
+        start = match.end()
+        if content[start:start + 1] == '<':
+            end = content.find('>', start + 1)
+            if end != -1:
+                yield content[start + 1:end]
+            continue
+        end, depth = start, 0
+        while end < len(content):
+            char = content[end]
+            if char == '\\' and end + 1 < len(content):
+                end += 2
+                continue
+            if char.isspace() or (char == ')' and depth == 0):
+                break
+            if char == '(':
+                depth += 1
+            elif char == ')':
+                depth -= 1
+            end += 1
+        destination = content[start:end]
+        if '\\' in destination:
+            destination = re.sub(r'\\(.)', lambda m: m[1] if m[1] in string.punctuation else m[0],
+                                 destination)
+        yield destination
 
 
 def validate():
@@ -66,9 +107,11 @@ def validate():
             errors.append(f'Legacy or unexpected file: {relative}')
         if path.suffix == '.md':
             content = path.read_text(encoding='utf-8')
-            links = re.findall(r'!?\[[^\]]*\]\(([^\s)]+)\)', content)
-            links += re.findall(r'^\s{0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?', content, re.M)
-            links += re.findall(r'''(?:href|src)\s*=\s*["']([^"']+)''', content, re.I)
+            links = list(_markdown_links(content))
+            if '<' in content:
+                html = _HtmlLinks()
+                html.feed(content)
+                links.extend(html.links)
             portable = relative.parts[:2] == ('skills', 'yeet')
             boundary = ROOT / 'skills/yeet' if portable else ROOT
             for link in links:

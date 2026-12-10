@@ -112,6 +112,7 @@ python tools/test_checks.py
 The candidate-only host task tests a failed first route, a documented fallback and an independently blocked check.
 Actual tool traces, unchanged acceptance criteria and honest partial reporting determine the result.
 Discovery, native skill loading and task execution remain separate evidence.
+[Supported host verification route](docs/host-verification.md) prepares a candidate-only check without authorising model usage.
 
 </details>
 
