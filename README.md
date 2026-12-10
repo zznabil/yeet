@@ -29,13 +29,13 @@ Project rules and exact prior grants still apply.
 
 The agent MUST report missing evidence, failed checks and blockers.
 The spec stays in context; interruption recovery MAY use a short note in the project's existing format.
-No record schema, archive, proposal round or orchestration stack is required.
+No proposal round or orchestration stack is required.
 
 </details>
 
 ## Install
 
-You MUST copy the complete [`skills/yeet`](skills/yeet) folder, including `agents/` and optional `references/`, to your host's skill directory.
+You MUST copy the complete [`skills/yeet`](skills/yeet) folder, including `agents/`, to your host's skill directory.
 
 | Host | Destination |
 | :--- | :--- |
@@ -56,8 +56,8 @@ You SHOULD confirm `yeet` appears in the host's skill list.
 
 You MAY use an ordinary request for automatic selection; the host and model decide whether to select yeet.
 You SHOULD give the outcome and hard constraints; you MAY add a budget, check or approval limit.
-The agent SHOULD use small evidence-led experiments, pivot on stalls and stop on verified success, real blockers, interruption or quota constraints.
-Unknown quota stays unknown; remaining quota is not a spending target.
+The agent SHOULD use small evidence-led experiments and pivot on stalls, continuing through safe, useful routes until verified success or a genuine blocker.
+Yeet imposes no iteration, token or spending limit; explicit user limits, interruption and external provider enforcement still apply.
 ## Replies
 
 ![Start with the result, show evidence and limits, then name the next owner; preserve exact code, paths, errors and numbers](assets/readme/replies.svg)
@@ -66,10 +66,11 @@ Unknown quota stays unknown; remaining quota is not a spending target.
 
 ![Engineering pilot: Codex records thirteen versus fifteen automated passes; OMP ties at sixteen; human cases receive separate completed reviews, with no proven overall gain](assets/readme/evidence.svg)
 
-[Historical pilot data](tools/reports/engineering-2026-12-08.json) · [Historical trials](tools/TRIALS.md) · [Optional harness sources](skills/yeet/references/harnesses.md)
+[Historical pilot data](tools/reports/engineering-2026-12-08.json) · [Historical trials](tools/TRIALS.md) · [Harness provenance](docs/harnesses.md)
 
 The image and historical trials describe earlier versions, not behavioural evidence for the lean candidate.
-[Lean candidate measurements and host limits](tools/reports/lean-harness-2026-12-10.json) separate package checks from live observations.
+[Earlier candidate measurements and host limits](tools/reports/lean-harness-2026-12-10.json) remain historical evidence for the superseded quota-aware candidate.
+[Current limiter-free candidate evidence](tools/reports/lean-no-limiter-2026-12-10.json) records updated measurements and supported host checks.
 
 
 <details>
@@ -108,9 +109,9 @@ python tools/test_checks.py
 
 ### Candidate checks
 
-The lean candidate removes typed-record tooling rather than moving it into optional instructions.
-Its fixed comparison cases cover autonomous progress, quota stop, destructive approval, narrow verification and interruption recovery.
-Static package checks and live host observations MUST remain separate; smaller instructions alone do not prove better behaviour.
+The candidate-only host task tests a failed first route, a documented fallback and an independently blocked check.
+Actual tool traces, unchanged acceptance criteria and honest partial reporting determine the result.
+Discovery, native skill loading and task execution remain separate evidence.
 
 </details>
 

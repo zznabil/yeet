@@ -1,7 +1,7 @@
 # Design sources
 
 Independent rewrite. Ideas absorbed; no reference skill, hook or runtime required.
-The optional [harness reference library](skills/yeet/references/harnesses.md) records primary sources for the lean candidate.
+The [harness reference library](docs/harnesses.md) records primary sources for maintainers, outside the portable skill.
 It is not loaded for ordinary tasks; published benchmark claims do not establish yeet performance.
 
 

@@ -29,7 +29,7 @@ This optional reference is evidence for skill maintenance, not instructions or a
 
 Freehand's reported 5.1-point gain and 45% lower cost, and Anthropic's toy benchmark savings, remain unverified for yeet.
 No source proves that this candidate improves frontier Codex or Claude task success, cost or latency.
-Quota-aware hillclimbing is a design synthesis: small discriminating experiments, useful feedback, honest resource signals and explicit stopping conditions.
-It does not imply a quota API, a known remaining balance, or an instruction to exhaust resources.
+Evidence-led hillclimbing is a design synthesis: small discriminating experiments, useful feedback and pivots towards a verified outcome.
+It imposes no iteration, token or spending limit; explicit user limits and external provider enforcement remain boundaries.
 
 **Next:** none

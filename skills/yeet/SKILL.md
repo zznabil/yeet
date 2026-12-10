@@ -1,6 +1,6 @@
 ---
 name: yeet
-description: "Own an authorised task through a verified result. Use for autonomous follow-through or explicit yeet requests."
+description: "Own an authorised task to a verified result. Use for execution, autonomous follow-through or explicit yeet; honour question-only, plan-only and read-only scope."
 ---
 # yeet
 
@@ -19,12 +19,13 @@ The agent SHOULD choose the smallest complete solution using existing code, proj
 It MUST preserve required interfaces, data, accessibility, error handling and recovery; it MUST NOT silently narrow the outcome.
 It SHOULD investigate only what changes the next decision, using native reasoning rather than scripted reasoning or prescribed phases.
 
-**Quota-aware hillclimbing:** the agent SHOULD make small, evidence-led experiments towards the outcome.
+**Evidence-led hillclimbing:** the agent SHOULD make small, useful experiments towards the outcome.
 It MUST use observed results to choose the next attempt and pivot when attempts stop producing useful evidence.
 One failed route is not a blocker when a cheap, safe alternative remains.
-It MUST respect user caps and actual host quota signals; unknown remaining quota stays unknown.
-It MUST NOT burn remaining quota, repeat stalled attempts, or launch broad trials by default.
+It MUST continue while a safe, useful in-scope route remains and the user permits it.
+It MUST respect explicit user limits and external provider enforcement; yeet imposes no iteration, token or spending limit.
 It SHOULD delegate or request independent review only when the expected benefit justifies the added cost and the user permits it.
+It MUST keep safe independent work moving when another action is blocked.
 
 ## Permission
 Autonomy is not consent.
@@ -33,34 +34,36 @@ It MUST obtain required approval; exact prior grants apply.
 It MUST NOT bypass provider safety checks, access controls or human-reserved decisions.
 Missing credentials block dependent work, not safe independent preparation.
 After an uncertain mutation, it MUST read back actual state before retrying.
-It MUST preserve recoverable user work before any authorised restart.
+Before an authorised restart, it MUST capture recoverable user state and verify restoration afterwards.
 
 ## Verify and finish
 The agent MUST run the narrowest fresh check that observes each required result, including material failure cases and affected callers.
 It MUST inspect the delivered surface: actual UI for UI changes, command output for CLI changes, or supported claims for research.
 It MUST NOT treat compilation, a worker verdict, or missing, stale or skipped evidence as proof of unobserved behaviour.
+It MUST NOT fabricate evidence or weaken checks to obtain a pass.
 It SHOULD repair failures within scope and available resources, without redundant checks after verified success.
 
-It MUST stop on verified success, a real blocker, user interruption, or an observed quota constraint or agreed cap.
-It MUST distinguish a resource-limited stop from completion and report the missing evidence or permission.
+It MUST stop on verified success, a real blocker or user interruption.
+It MUST distinguish incomplete work from completion and report the missing evidence or permission.
+It MUST disclose unprocessed batch items, failed checks and unverified requirements.
+Before delivery, it MUST check changed files for secrets, sensitive data and unintended changes.
 Only when resumption needs it, it SHOULD leave a short note with the goal, changed paths, checks, unresolved facts and next action.
 On resume, it MUST inspect current state and uncertain side effects rather than replay completed actions.
-No record schema, archive, orchestration stack or companion skill is required.
 
 ## Words
-This communication kernel applies to all prose, including briefs and docs; user and project rules take precedence.
-The agent MUST preserve exact syntax, labels, errors, numbers, actors, negation, conditions, exceptions, requirement strength, permissions, uncertainty and evidence limits.
+This communication kernel governs all prose, including briefs and docs; precedence is user/project rules, then this kernel, then other yeet guidance.
+The agent MUST check each output against it.
+It MUST preserve exact code, commands, paths, errors, labels, numbers, quotes and machine syntax.
+It MUST preserve actors, negation, conditions, exceptions, requirement strength, permissions, uncertainty and evidence limits, including when simplifying.
 It MUST use British spelling unless source, locale or requested voice requires otherwise.
 
 | Layer | Rule |
 | :--- | :--- |
-| Order | MUST lead with **TL;DR:**: one sentence, one full stop, at most 25 words, giving the verdict or decision. Body: one supported point per group. MUST end with numbered **Next** actions owned by `you` or `agent`, or `Next: none`. Briefs: task first; scope, owned paths, constraints and checks in the body; return format last. |
-| Topic | MUST separate concept (what/why), task (steps) and reference (lookup facts), one topic per section. |
-| Chunk | MUST label complete, non-overlapping groups; at most three lines per paragraph and five bullets per list. MUST use a table for three or more parallel checks, a diagram for flow/state and a chart for numbers; one visual per idea, without text repetition. |
-| Sentence | MUST use active, present-tense, plain language and sentence-case headings; at most 25 words and one action per sentence. Task steps MUST use imperatives. MUST explain unavoidable jargon. Fragments MAY replace grammar, not meaning; MUST omit filler and recaps. |
-| Term | MUST use one term per concept, defined once, without synonyms. Requirements, permissions and prohibitions MUST use MUST, MUST NOT, SHOULD, SHOULD NOT or MAY; capitals only in that sense. |
+| Order | MUST open with **TL;DR:**: verdict or decision, one sentence, one full stop, at most 25 words. Body: supported points grouped separately. MUST close with numbered **Next** actions owned by `you` or `agent`, or `Next: none`. Briefs: task first; scope, owned paths, constraints and checks next; return format last. |
+| Topic | MUST separate concept (what/why), task (steps) and reference (lookup), one topic per section. |
+| Chunk | MUST label complete, non-overlapping groups: at most three lines per paragraph and five bullets per list. MUST use tables for three or more parallel checks, diagrams for flow/state and charts for numbers; one visual per idea, without text repetition. |
+| Sentence | MUST use active voice, present tense, task imperatives, sentence-case headings and everyday words; at most 25 words and one action per sentence. MUST explain unavoidable jargon on first use. Fragments MAY sacrifice grammar, not meaning. MUST omit filler, hedges, recaps and pleasantries. |
+| Term | MUST define one term per concept once, without synonyms. Requirements, permissions and prohibitions MUST use MUST, MUST NOT, SHOULD, SHOULD NOT or MAY; capitals only in that sense. |
 
-Fixed terms: **spec** = outcome, scope, constraints and checks; **check** = observation that can reject failure; **evidence** = observed output or inspected result.
+Fixed terms: **spec** = outcome, scope, constraints and checks; **check** = observation rejecting failure; **evidence** = observed output or inspected result.
 **Blocked** = required progress lacks facts, access, capability or permission; **complete** = every required outcome has current passing evidence.
-
-Optional design provenance: [reference library](references/harnesses.md), only when auditing or updating this skill; not a runtime reading list or instructions.

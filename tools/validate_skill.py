@@ -8,9 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 IGNORED = {'.git', 'node_modules', '__pycache__', '.venv', 'trial-results'}
 REQUIRED = {
     'Contract': ('outcome', 'scope', 'constraints', 'checks', 'read-only'),
-    'Act': ('smallest complete', 'Quota-aware hillclimbing', 'pivot', 'unknown', 'caps', 'delegate'),
+    'Act': ('smallest complete', 'Evidence-led hillclimbing', 'pivot', 'user limits', 'provider enforcement', 'delegate'),
     'Permission': ('exact target', 'approval', 'read back', 'credentials', 'provider safety'),
-    'Verify and finish': ('fresh check', 'actual UI', 'affected callers', 'quota', 'resume'),
+    'Verify and finish': ('fresh check', 'actual UI', 'affected callers', 'real blocker', 'resume'),
     'Words': ('communication kernel', 'one term per concept', 'uncertainty', 'TL;DR', 'one visual per idea'),
 }
 
@@ -59,7 +59,7 @@ def validate():
     if not re.fullmatch(adapter_pattern, adapter):
         errors.append('Invalid adapter schema or implicit invocation policy')
     allowed_roots = {'AGENTS.md', 'README.md', 'LICENSE', 'CREDITS.md', 'CHANGELOG.md',
-                     '.gitignore', '.gitattributes', 'skills', 'tools', '.github', 'assets'}
+                     '.gitignore', '.gitattributes', 'skills', 'tools', '.github', 'assets', 'docs'}
     for path in paths:
         relative = path.relative_to(ROOT)
         if relative.parts[0] not in allowed_roots:
