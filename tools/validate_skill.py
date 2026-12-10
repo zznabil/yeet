@@ -40,7 +40,7 @@ class _HtmlLinks(HTMLParser):
 
 
 def _markdown_links(content):
-    starts = r'!?\[[^\]]*\]\(\s*|^ {0,3}\[[^\]]+\]:[ \t]*'
+    starts = r'!?\[[^\]]*\]\(\s*|^ {0,3}\[[^\]]+\]:[ \t]*(?:\r?\n[ \t]*)?'
     for match in re.finditer(starts, content, re.M):
         start = match.end()
         if content[start:start + 1] == '<':

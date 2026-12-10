@@ -256,9 +256,14 @@ class OracleChecks(unittest.TestCase):
                              '[asset]( asset.txt )', '[asset](\tasset.txt\t)',
                              '[asset]( <asset.txt> "caption" )', '![asset]( asset.txt "caption" )',
                              '[asset](asset.txt (caption))', '[asset][ref]\n[ref]: asset.txt "caption"',
-                             '<img src=asset.txt>', '<a href=asset.txt>asset</a>'):
+                             '<img src=asset.txt>', '<a href=asset.txt>asset</a>',
+                             '[asset][ref]\n[ref]:\n asset.txt',
+                             '[asset][ref]\n[ref]:\n <asset.txt> "caption"',
+                             '[asset][ref]\n[ref]:\t\n\tasset.txt\n "caption"',
+                             '![asset][ref]\n[ref]:\n asset.txt',
+                             '[asset][ref]\r\n[ref]:\r\n asset.txt'):
                     with self.subTest(portable_link=link):
-                        skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8')
+                        skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8', newline='')
                         self.assertEqual(validator.validate(), 0)
                 for link in ('[outside](../../README.md)', '[outside](%2e%2e/%2e%2e/README.md)',
                              '![outside](../../README.md)', '[outside][ref]\n[ref]: ../../README.md',
@@ -270,9 +275,14 @@ class OracleChecks(unittest.TestCase):
                              '![outside]( ../../README.md "caption" )',
                              '[outside](../../README.md (caption))',
                              '[outside][ref]\n[ref]: ../../README.md "caption"',
-                             '<img src=../../README.md>', '<a href=../../README.md>outside</a>'):
+                             '<img src=../../README.md>', '<a href=../../README.md>outside</a>',
+                             '[outside][ref]\n[ref]:\n ../../README.md',
+                             '[outside][ref]\n[ref]:\n <../../README.md> "caption"',
+                             '[outside][ref]\n[ref]:\t\n\t../../README.md\n "caption"',
+                             '![outside][ref]\n[ref]:\n ../../README.md',
+                             '[outside][ref]\r\n[ref]:\r\n ../../README.md'):
                     with self.subTest(escaping_link=link):
-                        skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8')
+                        skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8', newline='')
                         self.assertEqual(validator.validate(), 1)
 
     def test_boundary_change_invalidates_passing_trial_evidence(self):

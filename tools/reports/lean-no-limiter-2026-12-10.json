@@ -20,8 +20,8 @@
     "current": {"loaded_bytes": 6054, "loaded_words": 895, "tokens": 1163, "portable_bytes": 6270, "kernel_words": 321, "repository_provenance_bytes": 4749},
     "reduction_percent_from_1_7_0": {"loaded_bytes": 53.33, "loaded_words": 54.43, "tokens": 58.32, "portable_bytes": 61.86},
     "portable_plus_repository_provenance_bytes": 11019,
-    "maintainer_verification_guide_bytes": 6129,
-    "portable_plus_provenance_and_verification_guide_bytes": 17148,
+    "maintainer_verification_guide_bytes": 10964,
+    "portable_plus_provenance_and_verification_guide_bytes": 21983,
     "limits": "Retained-material totals separately expose provenance and the optional maintainer guide; no total-repository size reduction is claimed"
   },
   "historical_round3_static_checks": [
@@ -94,12 +94,15 @@
   "successor_verification": {
     "paid_retries": 0,
     "focused_check_commands": ["python tools/validate_skill.py", "python tools/test_checks.py"],
-    "link_cases": "13 valid and 17 escaping cases cover titles, whitespace padding, angle destinations, Markdown images/references and quoted/unquoted HTML",
+    "link_cases": "18 valid and 22 escaping cases cover titles, whitespace padding, angle destinations, single/multiline Markdown image/reference destinations and quoted/unquoted HTML",
     "outgoing_scope": "Review all outgoing changes, including accidentally included files, while excluding unrelated local work",
-    "verification_route": "docs/host-verification.md; preparation and exact native protocol/commands only, no new model usage authorised",
+    "verification_route": "docs/host-verification.md; one owner-approved behavioural trial per host after freeze and preflight; no automatic retries",
+    "native_oracle": "Candidate-specific outgoing-change quote scored independently; successful ordinary skill reads confound Codex native loading; loading-only cannot establish behaviour",
+    "approval_policy": "Codex approvalPolicy never; Claude permission-prompts none; deny and record approval requests; no escalation",
+    "owner_trial_approval": "Coordinator message msg_20fe39f503a7 authorises one behavioural trial each on Codex and Claude, without automatic retries",
     "model_free_preflight": "Native read-only MXC with network off reads a workspace-local canary through built-in Windows PowerShell, exit 0; packaged pwsh fails before reading, exit 1",
     "equivalence_limit": "Explicit restrictive per-invocation MXC profile, not the opaque state of the earlier native turn; no ACL, user configuration, provider or install changes",
     "exact_local_evidence": "Ignored trial-results/lean-harness/model-free-preflight.json and model-free-preflight-pwsh.json"
   },
-  "next_gate": "Council review of frozen successor; no new paid host run; historical Codex fallback remains unverified; public writes and install changes require approval"
+  "next_gate": "Freeze checked candidate, preflight before the two approved trials, and stop each host on failure or confounded evidence; no publication or install changes"
 }
