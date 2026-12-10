@@ -28,15 +28,14 @@ Project rules and exact prior grants still apply.
 ### Completion
 
 The agent MUST report missing evidence, failed checks and blockers.
-For short tasks, the spec stays in context; longer work MAY use [typed records](skills/yeet/scripts/record.py) in `.yeet/`.
-Records MUST stay within their file limits; the agent MUST move completed records to `.yeet/archive/`.
-No proposal round, phase command or task-file ritual is required.
+The spec stays in context; interruption recovery MAY use a short note in the project's existing format.
+No record schema, archive, proposal round or orchestration stack is required.
 
 </details>
 
 ## Install
 
-You MUST copy the complete [`skills/yeet`](skills/yeet) folder, including `agents/` and `scripts/`, to your host's skill directory.
+You MUST copy the complete [`skills/yeet`](skills/yeet) folder, including `agents/` and optional `references/`, to your host's skill directory.
 
 | Host | Destination |
 | :--- | :--- |
@@ -57,7 +56,8 @@ You SHOULD confirm `yeet` appears in the host's skill list.
 
 You MAY use an ordinary request for automatic selection; the host and model decide whether to select yeet.
 You SHOULD give the outcome and hard constraints; you MAY add a budget, check or approval limit.
-
+The agent SHOULD use small evidence-led experiments, pivot on stalls and stop on verified success, real blockers, interruption or quota constraints.
+Unknown quota stays unknown; remaining quota is not a spending target.
 ## Replies
 
 ![Start with the result, show evidence and limits, then name the next owner; preserve exact code, paths, errors and numbers](assets/readme/replies.svg)
@@ -66,7 +66,11 @@ You SHOULD give the outcome and hard constraints; you MAY add a budget, check or
 
 ![Engineering pilot: Codex records thirteen versus fifteen automated passes; OMP ties at sixteen; human cases receive separate completed reviews, with no proven overall gain](assets/readme/evidence.svg)
 
-[Pilot data and limits](tools/reports/engineering-2026-12-08.json) · [Historical trials and pass conditions](tools/TRIALS.md)
+[Historical pilot data](tools/reports/engineering-2026-12-08.json) · [Historical trials](tools/TRIALS.md) · [Optional harness sources](skills/yeet/references/harnesses.md)
+
+The image and historical trials describe earlier versions, not behavioural evidence for the lean candidate.
+[Lean candidate measurements and host limits](tools/reports/lean-harness-2026-12-10.json) separate package checks from live observations.
+
 
 <details>
 <summary>How to read the evidence</summary>
@@ -102,15 +106,11 @@ python tools/validate_skill.py
 python tools/test_checks.py
 ```
 
-### Optional record checks
+### Candidate checks
 
-Records MUST be typed Python literals, parseable by `ast`, with no runtime effects.
-Each file MUST contain at most 200 non-blank lines or 500 words; linked continuation files hold overflow.
-
-```text
-python skills/yeet/scripts/check_record.py .yeet
-basedpyright -p .yeet
-```
+The lean candidate removes typed-record tooling rather than moving it into optional instructions.
+Its fixed comparison cases cover autonomous progress, quota stop, destructive approval, narrow verification and interruption recovery.
+Static package checks and live host observations MUST remain separate; smaller instructions alone do not prove better behaviour.
 
 </details>
 

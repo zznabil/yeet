@@ -1,5 +1,13 @@
 # Changes
 
+## Unreleased
+
+- Smaller standalone instructions favour native reasoning and quota-aware hillclimbing over fixed cycles, mandatory records and repeated reviews.
+- Required approval, scope, security and fresh result checks remain explicit.
+- Remove typed-record scripts and their obsolete tests; preserve existing project records without migration.
+- Add a compact optional primary-source library; source findings are evidence, not instructions or general performance guarantees.
+- Candidate only: publication and installed copies remain unchanged pending approval.
+
 ## 1.7.0 — 2026-12-08
 
 - Added: clearer engineering instructions favour suitable existing code, standard-library tools, readable solutions and fewer avoidable reads or serial waits.

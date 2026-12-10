@@ -8,12 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 IGNORED = {'.git', 'node_modules', '__pycache__', '.venv', 'trial-results'}
 REQUIRED = {
     'Contract': ('outcome', 'scope', 'constraints', 'checks', 'read-only'),
-    'Act': ('one owner', 'ten consecutive cycles', 'two attempts', 'integrate', 'regression', 'Persistence', 'never overrides an ASK decision or a Permission gate'),
+    'Act': ('smallest complete', 'Quota-aware hillclimbing', 'pivot', 'unknown', 'caps', 'delegate'),
     'Permission': ('exact target', 'approval', 'read back', 'credentials', 'provider safety'),
-    'Verify and finish': ('fresh check', 'actual UI', 'missing required'),
-    'Records': ('200 non-blank lines', '500 words', 'ast', 'basedpyright', 'archive', 'prev', 'record.py'),
-    'Words': ('sacrifice grammar, not meaning', 'one term per concept', 'uncertainty',
-              'Communication kernel', 'Diataxis', 'TL;DR', 'one visual per idea'),
+    'Verify and finish': ('fresh check', 'actual UI', 'affected callers', 'quota', 'resume'),
+    'Words': ('communication kernel', 'one term per concept', 'uncertainty', 'TL;DR', 'one visual per idea'),
 }
 
 
@@ -40,8 +38,8 @@ def validate():
     match = re.match(r'\A---\nname: yeet\ndescription: "([^"\\\n]+)"\n---\n', text)
     if not match or len(match.group(1)) > 1024:
         errors.append('Invalid name/description frontmatter')
-    if len(text.split()) > 2000:
-        errors.append('Skill exceeds 2,000-word context budget')
+    if len(text.split()) > 900:
+        errors.append('Skill exceeds 900-word context budget')
     sections = dict(re.findall(r'^## ([^\n]+)\n(.*?)(?=^## |\Z)', text, re.M | re.S))
     for title, phrases in REQUIRED.items():
         if title not in sections:
