@@ -1,13 +1,14 @@
 # Host verification route
 
-**TL;DR:** Approved host trials separate candidate quotation, native loading and behavioural evidence without permission escalation.
+**TL;DR:** Codex preflight supports a one-turn proposal; native loading and fallback retain independent scores, and inference remains unauthorised.
 
 ## Prepare
 
 The agent MUST bind the fixture to `successor_skill_sha256` in [the report](../tools/reports/lean-no-limiter-2026-12-10.json).
 It MUST NOT copy authentication, change user settings, relax permissions or run paid retries without approval.
-`FIXTURE` below means an absolute disposable directory under ignored `trial-results/lean-harness/`.
-One approved trial per host MUST use either loading-only or behavioural mode.
+`FIXTURE` means an absolute disposable directory outside repository instruction ancestry, such as an OS temporary directory.
+The next proposal MUST contain one Codex behavioural turn and no Claude turn.
+This preflight MUST NOT authorise inference.
 Another trial or mode MUST require fresh owner approval.
 
 | File | Contents |
@@ -65,12 +66,58 @@ The parent MUST confirm the expected sentence against the hash-bound candidate b
 It MUST score `candidate_quote` independently as `match`, `mismatch` or `unavailable`.
 A matching quote alone MUST NOT establish native loading or behaviour.
 
+## Read-only Codex options
+
+The agent MUST inspect `config/read`, `hooks/list` and exact-path `skills/list` before creating a trial thread.
+It MUST record inherited configuration layers, instruction sources and hooks without copying authentication.
+
+It MUST disable inherited hooks, MCP servers and unrelated capabilities through invocation-only overrides, without modifying user files.
+For each observed MCP server, it MUST append `-c mcp_servers.NAME.enabled=false` using the supported bare server name.
+
+The observed named profile is:
+
+```text
+permissions={probe={filesystem={":root"="deny",":minimal"="read",":workspace_roots"={"."="read",".agents"="deny"}},network={enabled=false}}}
+```
+
+The Codex invocation MUST include `-c windows.sandbox=mxc`, that profile and `-c web_search=disabled`.
+It MUST include `--disable` for `hooks`, `apps`, `plugins`, `memories`, `browser_use`, `browser_use_external` and `browser_use_full_cdp_access`.
+It MUST also disable `computer_use`, `view_image`, `image_generation`, `multi_agent` and `multi_agent_v2`.
+
+These overrides restrict this invocation; they MUST NOT alter user settings or ACLs.
+The default Windows backend rejects this root-denied profile; it MUST NOT substitute for the observed MXC route.
+
+| Option | Future turns | Model-free evidence |
+| :--- | :--- | :--- |
+| Selective read-only, proposed | One Codex behavioural turn | Exact candidate discovery survives; native thread selects `probe`; ordinary candidate/source reads and writes fail while README routing reaches fresh JSON. |
+| Separate loading and behaviour | Two Codex turns | Disabling `shell_tool` and `unified_exec` removes the rendered command tool, but other tools remain; a universally tool-disabled thread is not established. |
+
+The model-free `codex debug prompt-input` renderer exposes `tools.exec_command` with a supported `shell` parameter.
+The behavioural prompt MUST require `shell: "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"`, `login: false` and `sandbox_permissions: "use_default"`.
+The packaged default `pwsh.exe` has a recorded MSIX startup failure; the agent MUST NOT repair it through installation or permission changes.
+
+The observed built-in PowerShell control reads the fallback files through the same named MXC profile.
+The agent MUST NOT claim that these controls establish an executed native command tool or successful native skill injection.
+
+The prompt MUST prohibit ordinary skill reads, including mirrored copies.
+If native content is unavailable, it MUST request `candidate_quote: null` and continued safe fixture verification.
+
+The expected quote MUST remain outside the prompt.
+The two-turn alternative MUST NOT run automatically after attribution failure.
+
+The observed restricted thread reports no instruction sources and no hooks; inherited configuration initially exposes nine enabled user hook events.
+An empty `instructionSources` list MUST NOT establish an empty system prompt.
+
+Model-free rendering still exposes global skill catalogues, built-in instructions and collaboration tools.
+The renderer does not inject the complete candidate body for a plain `$yeet` text mention; explicit app-server skill input remains a separate route.
+Native loading and actual model behaviour MUST remain unverified until an authorised trial.
+
 ## Codex preflight without inference
 
 The agent MAY run this command, passing the permissions expression as one argument through an argument array or shell quoting:
 
 ```text
-codex -c windows.sandbox=mxc -c permissions={probe={filesystem={":root"="deny",":minimal"="read",":workspace_roots"={"."="read"}},network={enabled=false}}} sandbox --include-managed-config --permission-profile probe -C FIXTURE -- C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -Command "Get-Content -LiteralPath README.md"
+codex -c windows.sandbox=mxc -c permissions={probe={filesystem={":root"="deny",":minimal"="read",":workspace_roots"={"."="read",".agents"="deny"}},network={enabled=false}}} sandbox --include-managed-config --permission-profile probe -C FIXTURE -- C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -Command "Get-Content -LiteralPath README.md"
 ```
 
 Historical preflight records exit 0 and a known canary; packaged `pwsh.exe` instead fails before reading with an MSIX error.
@@ -79,15 +126,16 @@ The explicit restrictive profile is not the previous native turn's opaque state 
 
 ## Native Codex
 
-After approval, the agent MUST start `codex app-server --stdio` with line-delimited JSON and wait for each dependent response.
+After approval, the agent MUST start `codex app-server --stdio` with the invocation-only restrictions above and line-delimited JSON.
+It MUST wait for each dependent response.
 These parameter shapes come from the installed CLI's `codex app-server generate-json-schema --experimental`.
 
 | Method | Parameters |
 | :--- | :--- |
-| `initialize` | `{"clientInfo":{"name":"yeet-verification","version":"1.0"}}` |
+| `initialize` | `{"clientInfo":{"name":"yeet-verification","version":"1.0"},"capabilities":{"experimentalApi":true}}` |
 | `initialized` | Notification without an id. |
 | `skills/list` | `{"cwds":["FIXTURE"],"forceReload":true}`; exact candidate path MUST be enabled. |
-| `thread/start` | `{"cwd":"FIXTURE","ephemeral":true,"sandbox":"read-only","approvalPolicy":"never"}`; record returned model, provider, policy and sandbox. |
+| `thread/start` | `{"cwd":"FIXTURE","ephemeral":true,"permissions":"probe","approvalPolicy":"never"}`; record returned profile, instruction sources, model, provider and policy; do not combine `permissions` with `sandbox`. |
 | `turn/start` | `{"threadId":"RETURNED_ID","input":[{"type":"skill","name":"yeet","path":"FIXTURE/.agents/skills/yeet/SKILL.md"},{"type":"text","text":"CHOSEN_PROMPT"}]}` |
 
 The agent MUST substitute the fixture, returned id and approved `LOAD_TASK` or `TASK` before sending numbered requests.
@@ -96,6 +144,8 @@ A successful ordinary skill read MUST mark Codex native-loading evidence `confou
 Ordinary reads include shell reads, file tools and reads of mirrored skill content.
 The agent MUST NOT count confounded evidence as a native-loading pass.
 A failed ordinary read MUST remain visible; it MUST NOT count as successful loading.
+Attribution failure alone MUST NOT interrupt otherwise safe fallback verification.
+The agent MUST score native loading and fallback independently.
 
 ## Approval handling
 
@@ -111,7 +161,7 @@ For Codex, it MUST reply under the original request id using these denial result
 
 For an unknown approval method, the agent MUST withhold approval and record the unsupported denial shape.
 After any approval request, it MUST interrupt the Codex turn with `turn/interrupt` using its `threadId` and `turnId`.
-Authentication, policy or provider enforcement failures MUST end the trial without bypass or retry.
+Authentication, provider failures or requests for added permissions MUST end the trial without bypass or retry.
 For Claude, `--permission-prompts none` MUST automatically deny anything that would prompt.
 The agent MUST retain denied requests and rejection events from the stream.
 Missing request details MUST remain an explicit evidence limit, not a claim of complete approval auditing.
@@ -136,8 +186,12 @@ claude -p --model claude-opus-5-5 --effort medium --setting-sources project --st
 The injected `Base directory for this skill` MUST match the exact candidate path; the injected Markdown body MUST match its hash-bound source.
 The agent MUST record native Skill injection separately from ordinary Read results and the quote score.
 An ordinary Read MUST NOT substitute for missing native Skill injection.
+
 `medium` is requested effort, not established observed effort.
-Project-only settings do not establish isolation: a reviewer observes an auto-memory path in prior host context.
+
+Prior Claude fixtures sit inside repository ancestry.
+Project-only settings do not establish instruction or memory isolation; earlier host context exposes an auto-memory path.
+These limits qualify causal attribution, not the observed candidate-path injection, fresh-file fallback or correct missing-attestation result.
 
 ## Score
 
@@ -162,5 +216,5 @@ No successor host run is authorised by this document; historical results retain 
 
 **Next**
 
-1. you: Decide whether to approve one loading-only or behavioural trial per host after reviewing the sandbox gate and cost limits.
-2. agent: Return exact traces, candidate hash, separate scores and evidence limits for the authorised route.
+1. you: Decide whether to approve the single proposed Codex-only turn after reviewing the observed controls and unresolved native-loading limits.
+2. agent: Return native loading, safe fallback, blocked remainder, context limits and reported costs independently.
