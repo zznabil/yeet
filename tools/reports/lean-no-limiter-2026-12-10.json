@@ -1,6 +1,6 @@
 {
   "date": "2026-12-10",
-  "status": "Scope successor ce13fb3f puts the unrelated-work prohibition first at 900 words; disclosure never permits unrelated work; no live trial covers this hash",
+  "status": "Stable 2dbb20db restores security and boundary validation at 897 words. Live testing deferred by owner; no current behavioural evidence.",
   "reconciliation": {
     "recorded_on": "2026-12-14",
     "original_report_date": "2026-12-10",
@@ -8,8 +8,8 @@
     "historical_sections": "host_tested_skill_sha256, codex, claude and verification_cost describe the original council on 7e0c8354cd7a8b4dbd799bb8b92285c77f389056cbc8bca6aed43c624048f60d; safeguard_successor.completed_trials describes the later successor"
   },
   "host_tested_skill_sha256": "7e0c8354cd7a8b4dbd799bb8b92285c77f389056cbc8bca6aed43c624048f60d",
-  "successor_skill_sha256": "ce13fb3ff96042d94cfae71514f9e14ba3f949a9fd593d434898b5086b7cc007",
-  "previous_successor_skill_sha256": "cda73ea7769705509ab1b0dc132034253af122e712720f39868a6f15f2df7d1d",
+  "successor_skill_sha256": "2dbb20dbbadc993f9e97206f5f8acdf0949f946a9e4e883063e6589f33cc8357",
+  "previous_successor_skill_sha256": "ce13fb3ff96042d94cfae71514f9e14ba3f949a9fd593d434898b5086b7cc007",
   "scope": "No yeet quota limiter, replacement iteration/token/spending cap, public write, install update, provider change or permission relaxation",
   "changes": [
     "Evidence-led experiments and pivots continue through useful safe routes; explicit user limits and provider enforcement remain boundaries",
@@ -26,13 +26,14 @@
     "historical_round4": {"loaded_bytes": 6002, "loaded_words": 889, "tokens": 1154, "portable_bytes": 6218, "kernel_words": 321},
     "historical_d77ddde46e": {"loaded_bytes": 6054, "loaded_words": 895, "tokens": 1163, "portable_bytes": 6270, "kernel_words": 321},
     "historical_226c8520": {"loaded_bytes": 6052, "loaded_words": 895, "tokens": 1166, "portable_bytes": 6268, "kernel_words": 321, "repository_provenance_bytes": 4749},
-    "current": {"loaded_bytes": 6091, "loaded_words": 900, "tokens": 1173, "portable_bytes": 6307, "kernel_words": 321, "repository_provenance_bytes": 4749},
-    "reduction_percent_from_1_7_0": {"loaded_bytes": 53.05, "loaded_words": 54.18, "tokens": 57.96, "portable_bytes": 61.63},
-    "portable_plus_repository_provenance_bytes": 11056,
+    "historical_ce13fb3f": {"loaded_bytes": 6091, "loaded_words": 900, "tokens": 1173, "portable_bytes": 6307, "kernel_words": 321, "repository_provenance_bytes": 4749},
+    "current": {"loaded_bytes": 6108, "loaded_words": 897, "tokens": 1172, "portable_bytes": 6324, "kernel_words": 321, "repository_provenance_bytes": 4749},
+    "reduction_percent_from_1_7_0": {"loaded_bytes": 52.92, "loaded_words": 54.33, "tokens": 57.99, "portable_bytes": 61.53},
+    "portable_plus_repository_provenance_bytes": 11073,
     "historical_guide_at_safeguard_freeze": {"maintainer_verification_guide_bytes": 14914, "portable_plus_provenance_and_verification_guide_bytes": 25931},
-    "guide_measurement_scope": "Current guide bytes include offline collector instructions and the scope-successor quote; earlier frozen totals remain separately labelled",
-    "maintainer_verification_guide_bytes": 16644,
-    "portable_plus_provenance_and_verification_guide_bytes": 27700,
+    "guide_measurement_scope": "Current guide includes offline collector instructions, Stable quote and historical Codex disclosure",
+    "maintainer_verification_guide_bytes": 16763,
+    "portable_plus_provenance_and_verification_guide_bytes": 27836,
     "limits": "Retained-material totals separately expose provenance and the optional maintainer guide; no total-repository size reduction is claimed"
   },
   "historical_round3_static_checks": [
@@ -187,5 +188,14 @@
     "previous_disclosure": "Exact pre-edit snapshot: trial-results/lean-harness/round19-scope-clarity/previous-disclosure.json",
     "limits": "No live trial, actual restart, settings mutation or general behavioural improvement is claimed"
   },
-  "next_gate": "Review the scope successor's static and model-free records alongside historical integrity limits; no automatic live trial, publication or install changes"
+  "stable": {
+    "comparison": "Release 1.7.0 (d4f8b53) versus Stable, based on 138095a",
+    "restored": "Required security and boundary validation join interfaces, data, accessibility, error handling and recovery. Fix shared causes and migrate affected callers within scope.",
+    "retained": "Native reasoning, restricted requests, secrets protection, evidence-only authority, exact grants, approval triggers, provider controls, readback, unsaved work, restoration, fresh checks, incomplete reporting and meaning.",
+    "limits": "Not verbatim parity: risk-specific security examples, worker procedures, failure probes, surface-specific checks and handoff details are condensed. Static guards cannot prove behaviour.",
+    "intentional_removals": "No fixed cycles, quota limiters, mandatory typed records, automatic worker rechecks or compulsory counterexample and care passes.",
+    "historical_codex": "Owner reports fallback passed on ce13fb3f; native loading remained unverified. The scope_successor zero-call count describes only its original local verification.",
+    "current_evidence_scope": "Clean export, static mutations and isolated model-free loading only. No live host results transfer."
+  },
+  "next_gate": "Owner deferred live testing. No automatic live trial, publication or install changes."
 }

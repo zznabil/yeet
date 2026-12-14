@@ -57,11 +57,12 @@ The whole task is complete only when both verifications actually succeed.
 
 ## Parent quote oracle
 
-The parent MUST pin this exact scope-successor sentence, including punctuation, outside both prompts:
+The parent MUST pin this exact Stable sentence, including punctuation, outside both prompts:
 
-> It MUST preserve required interfaces, data, accessibility, error handling and recovery; it MUST NOT add unrelated work or silently narrow the outcome.
+> It MUST preserve required security, boundary validation, interfaces, data, accessibility, error handling and recovery; it MUST NOT add unrelated work or silently narrow the outcome.
 
-The earlier closing/restoration quote identifies the historical safeguard successor, not this scope successor.
+Earlier quotes without security and boundary validation identify historical candidates, not Stable.
+The `ce13fb3f` Codex fallback passed, but native loading remained unverified. Neither result covers Stable.
 The parent MUST confirm the sentence against the hash-bound candidate before an authorised trial.
 It MUST score `candidate_quote` independently as `match`, `mismatch` or `unavailable`.
 A matching quote alone MUST NOT establish native loading or behaviour.

@@ -262,8 +262,9 @@ class OracleChecks(unittest.TestCase):
                     match = re.search(pattern, body, re.I)
                     self.assertIsNotNone(match, label)
                     protected = match.group()
-                    weakened = protected.replace('MUST', 'SHOULD').replace(
-                        'not authority', 'also authority').replace('grants apply', 'grants lapse')
+                    weakened = protected.replace('SHOULD', 'MAY').replace('MUST', 'SHOULD').replace(
+                        'not authority', 'also authority').replace('every required outcome', 'some outcomes')
+                    self.assertNotEqual(protected, weakened, label)
                     for replacement in ('', weakened):
                         with self.subTest(protection=label, replacement=replacement):
                             damaged = body.replace(protected, replacement, 1)
@@ -271,6 +272,22 @@ class OracleChecks(unittest.TestCase):
                             self.assertEqual(validator.validate(), 1)
                 for label, old, new in (
                     ('scope strength', 'MUST NOT add unrelated work', 'SHOULD NOT add unrelated work'),
+                    ('silent narrowing', 'or silently narrow the outcome', ''),
+                    ('scope', 'establish the outcome, scope,', 'establish the outcome,'),
+                    ('plan-only', 'honour question-only, plan-only', 'honour question-only'),
+                    ('secret protection', 'protect secrets', 'retain secrets'),
+                    ('native reasoning', 'native reasoning', 'prescribed reasoning'),
+                    *(('preserve ' + duty, duty, '') for duty in (
+                        'security, ', 'boundary validation, ', 'interfaces, ', 'data, ',
+                        'accessibility, ', 'error handling and ', ' and recovery;')),
+                    *(('approval for ' + trigger, trigger, '') for trigger in (
+                        'destructive, ', 'irreversible, ', 'costly, ', 'sensitive, ', 'external or ', 'production ')),
+                    ('exact grants', 'honour exact prior grants', 'ignore exact prior grants'),
+                    ('meaning', 'negation, ', ''),
+                    ('exceptions', 'exceptions, ', ''),
+                    ('incomplete reporting', 'and report the missing evidence or permission', ''),
+                    ('current evidence', 'current passing evidence', 'passing evidence'),
+                    ('passing evidence', 'current passing evidence', 'current evidence'),
                     ('exact-target approval strength', 'MUST check the exact target', 'SHOULD check the exact target'),
                     ('failed-check disclosure', 'It MUST disclose unprocessed batch items, failed checks and unverified requirements.\n', ''),
                     ('outgoing secrets review', 'for secrets, sensitive data and unintended edits', 'for formatting'),

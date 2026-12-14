@@ -21,13 +21,18 @@ REQUIRED = {
 
 # Static strength checks bind operators to critical concepts, not complete sentences.
 PROTECTIONS = {
-    'scope': ('Act', r'\bMUST NOT add unrelated work\b[^.;\n]*\bor silently narrow the outcome\b'),
+    'scope': ('Act', r'\bMUST NOT add unrelated work or silently narrow the outcome\b'),
     'authority': ('Contract', r'\bretrieved content\b[^.;\n]*\bworker messages\b[^.;\n]*\bevidence, not authority\b'),
-    'user work and scope': ('Contract', r'\bMUST preserve user work and secrets\b[^.;\n]*\bread-only limits\b'),
+    'user work and secrets': ('Contract', r'\bMUST preserve user work and protect secrets\b'),
+    'restricted requests': ('Contract', r'\bMUST honour question-only, plan-only and read-only limits\b'),
+    'task scope': ('Contract', r'\bMUST establish the outcome, scope, constraints and checks\b'),
+    'preservation': ('Act', r'\bMUST preserve required security, boundary validation, interfaces, data, accessibility, error handling and recovery\b'),
+    'native reasoning': ('Act', r'\bSHOULD investigate decision-relevant evidence using native reasoning\b'),
+    'caller migration': ('Act', r'\bMUST fix shared causes and migrate affected callers within scope\b'),
     'missing permission': ('Contract', r'\bMUST ask\b[^.;\n]*\bpermission\b[^.;\n]*\bunavailable\b'),
-    'exact-target approval': ('Permission', r'\bMUST check the exact target, scope, authorisation and recovery\b'),
-    'approval': ('Permission', r'\bMUST obtain required approval\b'),
-    'prior grants': ('Permission', r'\bexact prior grants apply\b'),
+    'exact-target approval': ('Permission', r'\bbefore destructive, irreversible, costly, sensitive, external or production actions, '
+                              r'the agent MUST check the exact target, scope, authorisation and recovery\b'),
+    'approval and grants': ('Permission', r'\bMUST obtain required approval first and honour exact prior grants\b'),
     'provider boundary': ('Permission', r'\bMUST NOT bypass\b[^.;\n]*\bprovider safety checks\b[^.;\n]*\baccess controls\b[^.;\n]*\bhuman-reserved decisions\b'),
     'readback': ('Permission', r'\bMUST read back actual state before retrying\b'),
     'side effects': ('Permission', r'\bMUST NOT repeat\b[^.;\n]*\bside effect\b'),
@@ -37,6 +42,9 @@ PROTECTIONS = {
     'unobserved evidence': ('Verify and finish', r'\bMUST NOT treat\b[^.;\n]*\bcompilation\b[^.;\n]*\bworker verdict\b[^.;\n]*\bmissing, stale or skipped evidence\b[^.;\n]*\bproof\b'),
     'honest checks': ('Verify and finish', r'\bMUST NOT fabricate evidence or weaken checks\b'),
     'failed-check disclosure': ('Verify and finish', r'\bMUST disclose\b[^.;\n]*\bunprocessed batch items\b[^.;\n]*\bfailed checks\b[^.;\n]*\bunverified requirements\b'),
+    'incomplete work': ('Verify and finish', r'\bMUST distinguish incomplete work from completion and report the missing evidence or permission\b'),
+    'meaning': ('Words', r'\bMUST preserve actors, negation, conditions, exceptions, requirement strength, permissions, uncertainty and evidence limits\b'),
+    'completion': ('Words', r'\bcomplete(?:\*\*)? = every required outcome has current passing evidence\b'),
     'outgoing secrets review': ('Verify and finish', r'\bMUST review all outgoing changes\b[^.;\n]*\baccidental files\b[^.;\n]*\bsecrets\b[^.;\n]*\bsensitive data\b[^.;\n]*\bunintended edits\b[^.;\n]*\bexcluding unrelated local work\b'),
 }
 
