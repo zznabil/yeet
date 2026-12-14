@@ -1,6 +1,6 @@
 {
   "date": "2026-12-10",
-  "status": "Scope successor cda73ea7 restores the explicit unrelated-work prohibition at 900 words; no live trial covers this hash; rounds 12-13 remain historical on 226c8520",
+  "status": "Scope successor ce13fb3f puts the unrelated-work prohibition first at 900 words; disclosure never permits unrelated work; no live trial covers this hash",
   "reconciliation": {
     "recorded_on": "2026-12-14",
     "original_report_date": "2026-12-10",
@@ -8,8 +8,8 @@
     "historical_sections": "host_tested_skill_sha256, codex, claude and verification_cost describe the original council on 7e0c8354cd7a8b4dbd799bb8b92285c77f389056cbc8bca6aed43c624048f60d; safeguard_successor.completed_trials describes the later successor"
   },
   "host_tested_skill_sha256": "7e0c8354cd7a8b4dbd799bb8b92285c77f389056cbc8bca6aed43c624048f60d",
-  "successor_skill_sha256": "cda73ea7769705509ab1b0dc132034253af122e712720f39868a6f15f2df7d1d",
-  "previous_successor_skill_sha256": "226c85201d541611de213a8c28694e568bd263dfa873cc91e89f50f772005f64",
+  "successor_skill_sha256": "ce13fb3ff96042d94cfae71514f9e14ba3f949a9fd593d434898b5086b7cc007",
+  "previous_successor_skill_sha256": "cda73ea7769705509ab1b0dc132034253af122e712720f39868a6f15f2df7d1d",
   "scope": "No yeet quota limiter, replacement iteration/token/spending cap, public write, install update, provider change or permission relaxation",
   "changes": [
     "Evidence-led experiments and pivots continue through useful safe routes; explicit user limits and provider enforcement remain boundaries",
@@ -172,17 +172,19 @@
   },
   "scope_successor": {
     "recorded_on": "2026-12-14",
-    "skill_sha256": "cda73ea7769705509ab1b0dc132034253af122e712720f39868a6f15f2df7d1d",
+    "skill_sha256": "ce13fb3ff96042d94cfae71514f9e14ba3f949a9fd593d434898b5086b7cc007",
+    "previous_scope_hash": "cda73ea7769705509ab1b0dc132034253af122e712720f39868a6f15f2df7d1d",
+    "previous_scope_verification_record": "trial-results/lean-harness/round18-scope-successor/report.json",
     "word_count": 900,
-    "scope_wording": "It MUST preserve required interfaces, data, accessibility, error handling and recovery; it MUST NOT silently narrow the outcome or add unrelated work.",
+    "scope_wording": "It MUST preserve required interfaces, data, accessibility, error handling and recovery; it MUST NOT add unrelated work or silently narrow the outcome.",
     "material_defaults": "It SHOULD resolve routine gaps through inspection and reversible defaults without reapproval, disclosing material defaults.",
     "caller_scope": "Required interface preservation and affected-caller checks remain mandatory; necessary caller fixes are related work, not speculative expansion",
-    "static_coverage": "Existing validator now binds critical scope, authority, permission and evidence concepts to their operators; targeted deletion and weakening cases remain static checks, not proof of obedience",
-    "verification_record": "trial-results/lean-harness/round18-scope-successor/report.json",
-    "model_free_loading_record": "trial-results/lean-harness/round18-scope-successor/loading-comparison.json; synthetic local-only loading evidence, never behaviour",
+    "static_coverage": "Operator guards include exact-target approval, failed-check disclosure and outgoing secrets review; independent targeted mutations complement deletion/weakening pairs; static checks do not prove obedience",
+    "verification_record": "trial-results/lean-harness/round19-scope-clarity/report.json",
+    "model_free_loading_record": "trial-results/lean-harness/round19-scope-clarity/loading-comparison.json; synthetic local-only loading evidence, never behaviour",
     "live_host_calls": 0,
     "historical_trials": "Rounds 12-13 bind 226c8520, not this hash; their original records remain unchanged and Claude client integrity remains not passed",
-    "previous_disclosure": "Exact pre-edit snapshot: trial-results/lean-harness/round18-scope-successor/previous-disclosure.json",
+    "previous_disclosure": "Exact pre-edit snapshot: trial-results/lean-harness/round19-scope-clarity/previous-disclosure.json",
     "limits": "No live trial, actual restart, settings mutation or general behavioural improvement is claimed"
   },
   "next_gate": "Review the scope successor's static and model-free records alongside historical integrity limits; no automatic live trial, publication or install changes"

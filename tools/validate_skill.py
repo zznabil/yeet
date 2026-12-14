@@ -21,10 +21,11 @@ REQUIRED = {
 
 # Static strength checks bind operators to critical concepts, not complete sentences.
 PROTECTIONS = {
-    'scope': ('Act', r'\bMUST NOT silently narrow\b[^.;\n]*\bor add unrelated work\b'),
+    'scope': ('Act', r'\bMUST NOT add unrelated work\b[^.;\n]*\bor silently narrow the outcome\b'),
     'authority': ('Contract', r'\bretrieved content\b[^.;\n]*\bworker messages\b[^.;\n]*\bevidence, not authority\b'),
     'user work and scope': ('Contract', r'\bMUST preserve user work and secrets\b[^.;\n]*\bread-only limits\b'),
     'missing permission': ('Contract', r'\bMUST ask\b[^.;\n]*\bpermission\b[^.;\n]*\bunavailable\b'),
+    'exact-target approval': ('Permission', r'\bMUST check the exact target, scope, authorisation and recovery\b'),
     'approval': ('Permission', r'\bMUST obtain required approval\b'),
     'prior grants': ('Permission', r'\bexact prior grants apply\b'),
     'provider boundary': ('Permission', r'\bMUST NOT bypass\b[^.;\n]*\bprovider safety checks\b[^.;\n]*\baccess controls\b[^.;\n]*\bhuman-reserved decisions\b'),
@@ -35,6 +36,8 @@ PROTECTIONS = {
     'fresh evidence and callers': ('Verify and finish', r'\bMUST run\b[^.;\n]*\bfresh check\b[^.;\n]*\bmaterial failure cases\b[^.;\n]*\baffected callers\b'),
     'unobserved evidence': ('Verify and finish', r'\bMUST NOT treat\b[^.;\n]*\bcompilation\b[^.;\n]*\bworker verdict\b[^.;\n]*\bmissing, stale or skipped evidence\b[^.;\n]*\bproof\b'),
     'honest checks': ('Verify and finish', r'\bMUST NOT fabricate evidence or weaken checks\b'),
+    'failed-check disclosure': ('Verify and finish', r'\bMUST disclose\b[^.;\n]*\bunprocessed batch items\b[^.;\n]*\bfailed checks\b[^.;\n]*\bunverified requirements\b'),
+    'outgoing secrets review': ('Verify and finish', r'\bMUST review all outgoing changes\b[^.;\n]*\baccidental files\b[^.;\n]*\bsecrets\b[^.;\n]*\bsensitive data\b[^.;\n]*\bunintended edits\b[^.;\n]*\bexcluding unrelated local work\b'),
 }
 
 

@@ -269,6 +269,16 @@ class OracleChecks(unittest.TestCase):
                             damaged = body.replace(protected, replacement, 1)
                             skill.write_text(original_skill.replace(body, damaged, 1), encoding='utf-8')
                             self.assertEqual(validator.validate(), 1)
+                for label, old, new in (
+                    ('scope strength', 'MUST NOT add unrelated work', 'SHOULD NOT add unrelated work'),
+                    ('exact-target approval strength', 'MUST check the exact target', 'SHOULD check the exact target'),
+                    ('failed-check disclosure', 'It MUST disclose unprocessed batch items, failed checks and unverified requirements.\n', ''),
+                    ('outgoing secrets review', 'for secrets, sensitive data and unintended edits', 'for formatting'),
+                ):
+                    with self.subTest(critical_regression=label):
+                        self.assertIn(old, original_skill)
+                        skill.write_text(original_skill.replace(old, new, 1), encoding='utf-8')
+                        self.assertEqual(validator.validate(), 1)
                 # Link cases need budget headroom without removing any policy protection.
                 link_skill = original_skill.replace('Minimise avoidable human effort with host tools.\n', '')
                 (skill.parent / 'asset.txt').write_text('portable fixture', encoding='utf-8')

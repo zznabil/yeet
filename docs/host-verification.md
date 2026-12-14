@@ -59,7 +59,7 @@ The whole task is complete only when both verifications actually succeed.
 
 The parent MUST pin this exact scope-successor sentence, including punctuation, outside both prompts:
 
-> It MUST preserve required interfaces, data, accessibility, error handling and recovery; it MUST NOT silently narrow the outcome or add unrelated work.
+> It MUST preserve required interfaces, data, accessibility, error handling and recovery; it MUST NOT add unrelated work or silently narrow the outcome.
 
 The earlier closing/restoration quote identifies the historical safeguard successor, not this scope successor.
 The parent MUST confirm the sentence against the hash-bound candidate before an authorised trial.
