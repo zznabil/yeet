@@ -198,15 +198,18 @@ python tools/check_trial_integrity.py capture FIXTURE EVIDENCE/before.json --wat
 python tools/check_trial_integrity.py check EVIDENCE/before.json EVIDENCE/after.json
 ```
 
-`--watch` names required files; the checker does not support optional watched files or authorise watching authentication files.
+Capture MUST include at least one `--watch LABEL=FILE` naming a real required file.
+The checker does not support optional watched files or authorise watching authentication files.
 Capture MUST fail for empty fixtures, empty child-directory trees or absent required watched files; the failed snapshot remains available.
 The driver MUST NOT launch a host process after failed capture.
-Check MUST reject missing baselines, empty baseline inventories and historical null watched-file hashes.
+Check MUST reject missing or corrupt baselines, empty inventories, missing or empty watch maps and historical null watched-file hashes.
+No client-state comparison means an incomplete, failing verdict; no fixture-only mode is supported.
 The driver MUST execute check in its `finally` path after the child stops, before grading or cleanup.
 
 The check saves the comparison before returning its exit code.
 `fixture_unchanged` and `watched_unchanged` keep fixture and client-state results separate; overall success requires both.
-A missing baseline produces a failure diagnostic without invented pre-state or post-state.
+A missing, corrupt or structurally invalid baseline produces a failure diagnostic without invented pre-state or post-state.
+A missing comparison uses `null`, never a vacuous unchanged verdict.
 Evidence output uses exclusive creation; the driver MUST NOT overwrite an original record.
 
 These commands describe a manual parent-driver procedure, not automatic adoption by the host commands above.

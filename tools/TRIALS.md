@@ -53,10 +53,11 @@ python tools/check_trial_integrity.py capture FIXTURE EVIDENCE/before.json --wat
 python tools/check_trial_integrity.py check EVIDENCE/before.json EVIDENCE/after.json
 ```
 
-`--watch` MAY name additional required files; snapshots store hashes, not file contents.
+Capture MUST include at least one `--watch LABEL=FILE` for a real required file; snapshots store hashes, not file contents.
 Capture MUST fail for empty fixtures or absent required watched files, while retaining the failed snapshot.
 Directories containing only empty child directories count as empty fixtures.
-Check MUST reject missing baselines, empty baseline inventories and historical baselines with null required-file hashes.
+Check MUST reject missing or corrupt baselines, empty inventories, missing or empty watch maps and null required-file hashes.
+Without client-state comparison, the verdict remains incomplete and failing; no fixture-only mode is supported.
 `fixture_unchanged` and `watched_unchanged` report separate comparisons; overall success requires both.
 The checker does not support optional watched files.
 The driver MUST NOT watch authentication files or treat later missing fixtures as proof of trial-time mutation.

@@ -33,8 +33,23 @@ def _snapshot(root: Path, watched: dict[str, str]) -> dict:
 
 
 def _valid(snapshot: dict) -> bool:
-    return snapshot['directory_present'] and bool(snapshot['files']) and all(
+    return snapshot['directory_present'] and bool(snapshot['files']) and bool(snapshot['watched']) and all(
         entry['sha256'] is not None for entry in snapshot['watched'].values())
+
+
+def _baseline_shape(value) -> bool:
+    if not isinstance(value, dict) or not isinstance(value.get('root'), str) or not Path(value['root']).is_absolute():
+        return False
+    if not isinstance(value.get('directory_present'), bool) or not isinstance(value.get('files'), dict):
+        return False
+    watched = value.get('watched')
+    if not isinstance(watched, dict) or not watched:
+        return False
+    return all(isinstance(name, str) and isinstance(digest, str) for name, digest in value['files'].items()) and all(
+        isinstance(name, str) and bool(name) and isinstance(entry, dict)
+        and isinstance(entry.get('path'), str) and Path(entry['path']).is_absolute()
+        and 'sha256' in entry and (entry['sha256'] is None or isinstance(entry['sha256'], str))
+        for name, entry in watched.items())
 
 
 def _save(output: Path, root: Path | None, watched: dict[str, str], value: dict) -> None:
@@ -63,7 +78,7 @@ def main() -> int:
         watched = {}
         for item in args.watch:
             label, separator, path = item.partition('=')
-            if not label or not separator or label in watched:
+            if not label or not separator or not path or label in watched:
                 parser.error('--watch requires a unique LABEL=FILE')
             watched[label] = str(Path(path).resolve())
         snapshot = _snapshot(root, watched)
@@ -71,12 +86,20 @@ def main() -> int:
         return 0 if _valid(snapshot) else 1
     if args.output.resolve() == args.before.resolve():
         parser.error('Comparison output must differ from the baseline')
+    problem = None
     try:
         before = json.loads(args.before.read_text(encoding='utf-8'))
     except FileNotFoundError:
+        problem = 'missing_baseline'
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        problem = 'invalid_baseline'
+    else:
+        if not _baseline_shape(before):
+            problem = 'invalid_baseline'
+    if problem is not None:
         _save(args.output, None, {}, {'before': None, 'after': None, 'unchanged': False,
                                     'fixture_unchanged': None, 'watched_unchanged': None,
-                                    'error': 'missing_baseline'})
+                                    'error': problem})
         print('FAIL')
         return 1
     root = Path(before['root'])
@@ -88,7 +111,7 @@ def main() -> int:
         fixture_unchanged = before['directory_present'] and after['directory_present'] and bool(
             before['files']) and bool(after['files']) and all(
                 before[key] == after[key] for key in ('root', 'files'))
-        watched_unchanged = all(entry['sha256'] is not None
+        watched_unchanged = bool(before['watched']) and bool(after['watched']) and all(entry['sha256'] is not None
                                 for snapshot in (before, after)
                                 for entry in snapshot['watched'].values()) and before['watched'] == after['watched']
         report = {'before': before, 'after': after, 'before_valid': before_valid,

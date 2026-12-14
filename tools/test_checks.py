@@ -437,6 +437,55 @@ class OracleChecks(unittest.TestCase):
 
 
 class TrialIntegrityChecks(unittest.TestCase):
+    def test_omitted_watches_and_corrupt_baselines_through_real_cli(self):
+        checker = Path(__file__).with_name('check_trial_integrity.py')
+        for case in ('omitted-watch', 'empty-map', 'missing-map', 'null-map', 'corrupt-json',
+                     'nonobject-json', 'broken-entry', 'missing-fixture-field', 'corrupt-encoding'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                base = Path(folder)
+                root = base / 'fixture'
+                root.mkdir()
+                (root / 'input.json').write_text('input', encoding='utf-8')
+                watched = base / 'required.json'
+                watched.write_text('state', encoding='utf-8')
+                before = base / 'before.json'
+                after = base / 'after.json'
+                command = [sys.executable, str(checker), 'capture', str(root), str(before)]
+                if case != 'omitted-watch':
+                    command.extend(['--watch', f'required={watched}'])
+                capture = subprocess.run(command, capture_output=True, text=True, timeout=5)
+                self.assertEqual(capture.returncode, 1 if case == 'omitted-watch' else 0, capture.stderr)
+                value = json.loads(before.read_text(encoding='utf-8'))
+                if case == 'empty-map':
+                    value['watched'] = {}
+                elif case == 'missing-map':
+                    value.pop('watched')
+                elif case == 'null-map':
+                    value['watched'] = None
+                elif case == 'nonobject-json':
+                    value = []
+                elif case == 'broken-entry':
+                    value['watched']['required'] = {}
+                elif case == 'missing-fixture-field':
+                    value.pop('files')
+                before.write_text(json.dumps(value), encoding='utf-8')
+                if case == 'corrupt-json':
+                    before.write_text('{', encoding='utf-8')
+                elif case == 'corrupt-encoding':
+                    before.write_bytes(b'\xff')
+                original = before.read_bytes()
+                result = subprocess.run([sys.executable, str(checker), 'check', str(before), str(after)],
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(result.stdout.strip(), 'FAIL')
+                report = json.loads(after.read_text(encoding='utf-8'))
+                self.assertEqual(report['error'], 'invalid_baseline')
+                self.assertFalse(report['unchanged'])
+                self.assertIsNone(report['fixture_unchanged'])
+                self.assertIsNone(report['watched_unchanged'])
+                self.assertIsNone(report['after'])
+                self.assertEqual(before.read_bytes(), original)
+
     def test_empty_fixtures_and_historical_empty_baselines_through_real_cli(self):
         checker = Path(__file__).with_name('check_trial_integrity.py')
         for case in ('empty', 'empty-children', 'historical-empty', 'historical-empty-children'):
