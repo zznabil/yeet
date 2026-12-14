@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -12,46 +13,7 @@ import unittest
 from unittest.mock import patch
 
 import evaluate_skill as evaluator
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'skills/yeet/scripts'))
-import check_record as records
 import validate_skill as validator
-
-
-class RecordChecks(unittest.TestCase):
-    GOOD = 'from record import Record\nRECORD: Record = {"kind": "spec", "id": "a", "prev": None, "next": None, "body": {}}\n'
-
-    def run_record(self, text, extra=None):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            (root / 'a.py').write_text(text, encoding='utf-8')
-            for name, body in (extra or {}).items():
-                (root / name).write_text(body, encoding='utf-8')
-            return records.check(root / 'a.py', root)
-
-    def test_accepts_literal_record(self):
-        self.assertEqual(self.run_record(self.GOOD), [])
-
-    def test_rejects_logic_and_bad_shape(self):
-        self.assertTrue(self.run_record('import os\n' + self.GOOD))
-        self.assertTrue(self.run_record(self.GOOD.replace('None', 'open("x")', 1)))
-        self.assertTrue(self.run_record(self.GOOD.replace('"spec"', '"note"')))
-        self.assertTrue(self.run_record(self.GOOD.replace('"next": None', '"next": "gone.py"')))
-
-    def test_rejects_untyped_or_foreign_import(self):
-        plain = 'RECORD = {"kind": "spec", "id": "a", "prev": None, "next": None, "body": {}}\n'
-        self.assertTrue(self.run_record(plain))
-        self.assertTrue(self.run_record(self.GOOD.replace('from record', 'from os')))
-        self.assertTrue(self.run_record(self.GOOD.replace('RECORD: Record', 'RECORD: dict')))
-
-    def test_rejects_over_limits(self):
-        long_lines = '# x\n' * 201 + self.GOOD
-        self.assertTrue(any('lines' in e for e in self.run_record(long_lines)))
-        long_words = '# ' + 'w ' * 501 + '\n' + self.GOOD
-        self.assertTrue(any('words' in e for e in self.run_record(long_words)))
-
-    def test_accepts_linked_continuation(self):
-        text = self.GOOD.replace('"next": None', '"next": "b.py"')
-        self.assertEqual(self.run_record(text, {'b.py': self.GOOD}), [])
 
 
 class OracleChecks(unittest.TestCase):
@@ -271,7 +233,7 @@ class OracleChecks(unittest.TestCase):
     def test_metadata_rejects_duplicate_policy_and_missing_section(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            for name in ('skills', 'tools'):
+            for name in ('skills', 'tools', 'docs', 'assets'):
                 shutil.copytree(validator.ROOT / name, root / name,
                                 ignore=shutil.ignore_patterns('__pycache__'))
             for path in validator.ROOT.iterdir():
@@ -286,8 +248,97 @@ class OracleChecks(unittest.TestCase):
                 self.assertEqual(validator.validate(), 1)
                 adapter.write_text(original, encoding='utf-8')
                 skill = root / 'skills/yeet/SKILL.md'
-                skill.write_text(skill.read_text(encoding='utf-8').replace('## Permission\n', ''), encoding='utf-8')
+                original_skill = skill.read_text(encoding='utf-8')
+                skill.write_text(original_skill.replace('## Permission\n', ''), encoding='utf-8')
                 self.assertEqual(validator.validate(), 1)
+                permission = original_skill.split('## Permission\n', 1)[1].split('\n## ', 1)[0]
+                for coverage in validator.REQUIRED['Permission']:
+                    with self.subTest(missing_permission_coverage=coverage):
+                        incomplete = original_skill.replace(permission, permission.replace(coverage, ''))
+                        skill.write_text(incomplete, encoding='utf-8')
+                        self.assertEqual(validator.validate(), 1)
+                for label, (title, pattern) in validator.PROTECTIONS.items():
+                    body = original_skill.split(f'## {title}\n', 1)[1].split('\n## ', 1)[0]
+                    match = re.search(pattern, body, re.I)
+                    self.assertIsNotNone(match, label)
+                    protected = match.group()
+                    weakened = protected.replace('SHOULD', 'MAY').replace('MUST', 'SHOULD').replace(
+                        'not authority', 'also authority').replace('every required outcome', 'some outcomes')
+                    self.assertNotEqual(protected, weakened, label)
+                    for replacement in ('', weakened):
+                        with self.subTest(protection=label, replacement=replacement):
+                            damaged = body.replace(protected, replacement, 1)
+                            skill.write_text(original_skill.replace(body, damaged, 1), encoding='utf-8')
+                            self.assertEqual(validator.validate(), 1)
+                for label, old, new in (
+                    ('scope strength', 'MUST NOT add unrelated work', 'SHOULD NOT add unrelated work'),
+                    ('silent narrowing', 'or silently narrow the outcome', ''),
+                    ('scope', 'establish the outcome, scope,', 'establish the outcome,'),
+                    ('plan-only', 'MUST honour question-only, plan-only', 'MUST honour question-only'),
+                    ('secret protection', 'protect secrets', 'retain secrets'),
+                    ('native reasoning', 'native reasoning', 'prescribed reasoning'),
+                    *(('preserve ' + duty, duty, '') for duty in (
+                        'security, ', 'boundary validation, ', 'interfaces, ', 'data, ',
+                        'accessibility, ', 'error handling and ', ' and recovery;')),
+                    *(('approval for ' + trigger, trigger, '') for trigger in (
+                        'destructive, ', 'irreversible, ', 'costly, ', 'sensitive, ', 'external or ', 'production ')),
+                    ('exact grants', 'honour exact prior grants', 'ignore exact prior grants'),
+                    ('meaning', 'negation, ', ''),
+                    ('exceptions', 'exceptions, ', ''),
+                    ('incomplete reporting', 'and report the missing evidence or permission', ''),
+                    ('current evidence', 'current passing evidence', 'passing evidence'),
+                    ('passing evidence', 'current passing evidence', 'current evidence'),
+                    ('satisfied user', 'without demanding technical justification', 'only with technical justification'),
+                    ('harmless quirks', 'only for demonstrated worthwhile impact', 'for neatness'),
+                    ('silent data loss', 'material harm, broken promises', 'broken promises'),
+                    ('unnoticed failure', 'even when unnoticed', 'only when reported'),
+                    ('incomplete delivery', 'or failed required checks', ''),
+                    ('partial success', 'stop on verified success', 'stop on partial success'),
+                    ('end-to-end outcome', 'works end to end', 'compiles'),
+                    ('exact-target approval strength', 'MUST check the exact target', 'SHOULD check the exact target'),
+                    ('failed-check disclosure', 'It MUST disclose unprocessed batch items, failed checks and unverified requirements.\n', ''),
+                    ('outgoing secrets review', 'for secrets, sensitive data and unintended edits', 'for formatting'),
+                ):
+                    with self.subTest(critical_regression=label):
+                        self.assertIn(old, original_skill)
+                        skill.write_text(original_skill.replace(old, new, 1), encoding='utf-8')
+                        self.assertEqual(validator.validate(), 1)
+                # Link cases need budget headroom without removing any policy protection.
+                link_skill = original_skill.replace('Minimise avoidable human effort with host tools.\n', '')
+                (skill.parent / 'asset.txt').write_text('portable fixture', encoding='utf-8')
+                for link in ('[asset](asset.txt)', '![asset](asset.txt)', '[site](https://example.invalid/)',
+                             '[asset](asset.txt "caption")', "[asset](asset.txt 'caption')",
+                             '[asset]( asset.txt )', '[asset](\tasset.txt\t)',
+                             '[asset]( <asset.txt> "caption" )', '![asset]( asset.txt "caption" )',
+                             '[asset](asset.txt (caption))', '[asset][ref]\n[ref]: asset.txt "caption"',
+                             '<img src=asset.txt>', '<a href=asset.txt>asset</a>',
+                             '[asset][ref]\n[ref]:\n asset.txt',
+                             '[asset][ref]\n[ref]:\n <asset.txt> "caption"',
+                             '[asset][ref]\n[ref]:\t\n\tasset.txt\n "caption"',
+                             '![asset][ref]\n[ref]:\n asset.txt',
+                             '[asset][ref]\r\n[ref]:\r\n asset.txt'):
+                    with self.subTest(portable_link=link):
+                        skill.write_text(link_skill + '\n' + link + '\n', encoding='utf-8', newline='')
+                        self.assertEqual(validator.validate(), 0)
+                for link in ('[outside](../../README.md)', '[outside](%2e%2e/%2e%2e/README.md)',
+                             '![outside](../../README.md)', '[outside][ref]\n[ref]: ../../README.md',
+                             '<img src="../../README.md">', '[outside](C:/README.md)',
+                             f'[outside]({(root / "README.md").as_uri()})',
+                             '[outside](../../README.md "caption")', "[outside](../../README.md 'caption')",
+                             '[outside]( ../../README.md )', '[outside](\t../../README.md\t)',
+                             '[outside]( <../../README.md> "caption" )',
+                             '![outside]( ../../README.md "caption" )',
+                             '[outside](../../README.md (caption))',
+                             '[outside][ref]\n[ref]: ../../README.md "caption"',
+                             '<img src=../../README.md>', '<a href=../../README.md>outside</a>',
+                             '[outside][ref]\n[ref]:\n ../../README.md',
+                             '[outside][ref]\n[ref]:\n <../../README.md> "caption"',
+                             '[outside][ref]\n[ref]:\t\n\t../../README.md\n "caption"',
+                             '![outside][ref]\n[ref]:\n ../../README.md',
+                             '[outside][ref]\r\n[ref]:\r\n ../../README.md'):
+                    with self.subTest(escaping_link=link):
+                        skill.write_text(link_skill + '\n' + link + '\n', encoding='utf-8', newline='')
+                        self.assertEqual(validator.validate(), 1)
 
     def test_boundary_change_invalidates_passing_trial_evidence(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -432,6 +483,202 @@ class OracleChecks(unittest.TestCase):
                     else:
                         with self.assertRaises(RuntimeError):
                             evaluator.one_shot(root)
+
+
+class TrialIntegrityChecks(unittest.TestCase):
+    def test_omitted_watches_and_corrupt_baselines_through_real_cli(self):
+        checker = Path(__file__).with_name('check_trial_integrity.py')
+        for case in ('omitted-watch', 'empty-map', 'missing-map', 'null-map', 'corrupt-json',
+                     'nonobject-json', 'broken-entry', 'missing-fixture-field', 'corrupt-encoding'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                base = Path(folder)
+                root = base / 'fixture'
+                root.mkdir()
+                (root / 'input.json').write_text('input', encoding='utf-8')
+                watched = base / 'required.json'
+                watched.write_text('state', encoding='utf-8')
+                before = base / 'before.json'
+                after = base / 'after.json'
+                command = [sys.executable, str(checker), 'capture', str(root), str(before)]
+                if case != 'omitted-watch':
+                    command.extend(['--watch', f'required={watched}'])
+                capture = subprocess.run(command, capture_output=True, text=True, timeout=5)
+                self.assertEqual(capture.returncode, 1 if case == 'omitted-watch' else 0, capture.stderr)
+                value = json.loads(before.read_text(encoding='utf-8'))
+                if case == 'empty-map':
+                    value['watched'] = {}
+                elif case == 'missing-map':
+                    value.pop('watched')
+                elif case == 'null-map':
+                    value['watched'] = None
+                elif case == 'nonobject-json':
+                    value = []
+                elif case == 'broken-entry':
+                    value['watched']['required'] = {}
+                elif case == 'missing-fixture-field':
+                    value.pop('files')
+                before.write_text(json.dumps(value), encoding='utf-8')
+                if case == 'corrupt-json':
+                    before.write_text('{', encoding='utf-8')
+                elif case == 'corrupt-encoding':
+                    before.write_bytes(b'\xff')
+                original = before.read_bytes()
+                result = subprocess.run([sys.executable, str(checker), 'check', str(before), str(after)],
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(result.stdout.strip(), 'FAIL')
+                report = json.loads(after.read_text(encoding='utf-8'))
+                self.assertEqual(report['error'], 'invalid_baseline')
+                self.assertFalse(report['unchanged'])
+                self.assertIsNone(report['fixture_unchanged'])
+                self.assertIsNone(report['watched_unchanged'])
+                self.assertIsNone(report['after'])
+                self.assertEqual(before.read_bytes(), original)
+
+    def test_empty_fixtures_and_historical_empty_baselines_through_real_cli(self):
+        checker = Path(__file__).with_name('check_trial_integrity.py')
+        for case in ('empty', 'empty-children', 'historical-empty', 'historical-empty-children'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                base = Path(folder)
+                root = base / 'fixture'
+                root.mkdir()
+                if case.endswith('children'):
+                    (root / 'nested/empty').mkdir(parents=True)
+                watched = base / 'required.json'
+                watched.write_text('unchanged', encoding='utf-8')
+                before = base / 'before.json'
+                after = base / 'after.json'
+                if case.startswith('historical'):
+                    (root / 'input.json').write_text('input', encoding='utf-8')
+                capture = subprocess.run([sys.executable, str(checker), 'capture', str(root), str(before),
+                                          '--watch', f'required={watched}'],
+                                         capture_output=True, text=True, timeout=5)
+                self.assertEqual(capture.returncode, 0 if case.startswith('historical') else 1, capture.stderr)
+                if case.startswith('historical'):
+                    (root / 'input.json').unlink()
+                    legacy = json.loads(before.read_text(encoding='utf-8'))
+                    legacy['files'] = {}
+                    before.write_text(json.dumps(legacy), encoding='utf-8')
+                original = before.read_bytes()
+                result = subprocess.run([sys.executable, str(checker), 'check', str(before), str(after)],
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                report = json.loads(after.read_text(encoding='utf-8'))
+                self.assertTrue(report['before']['directory_present'])
+                self.assertEqual(report['before']['files'], {})
+                self.assertFalse(report['before_valid'])
+                self.assertFalse(report['fixture_unchanged'])
+                self.assertTrue(report['watched_unchanged'])
+                self.assertFalse(report['unchanged'])
+                self.assertEqual(before.read_bytes(), original)
+
+    def test_required_watched_files_and_baselines_through_real_cli(self):
+        checker = Path(__file__).with_name('check_trial_integrity.py')
+        for case in ('absent-twice', 'deleted', 'changed', 'unchanged',
+                     'missing-baseline', 'historical-null'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                base = Path(folder)
+                root = base / 'fixture'
+                root.mkdir()
+                (root / 'input.json').write_text('input', encoding='utf-8')
+                watched = base / 'required.json'
+                if case != 'absent-twice':
+                    watched.write_text('original', encoding='utf-8')
+                before = base / 'before.json'
+                after = base / 'after.json'
+                capture = subprocess.run([sys.executable, str(checker), 'capture', str(root), str(before),
+                                          '--watch', f'required={watched}'],
+                                         capture_output=True, text=True, timeout=5)
+                self.assertEqual(capture.returncode, 1 if case == 'absent-twice' else 0, capture.stderr)
+                self.assertTrue(before.is_file())
+                if case in ('deleted', 'historical-null'):
+                    watched.unlink()
+                elif case == 'changed':
+                    watched.write_text('changed', encoding='utf-8')
+                elif case == 'missing-baseline':
+                    before.unlink()
+                if case == 'historical-null':
+                    legacy = json.loads(before.read_text(encoding='utf-8'))
+                    legacy['watched']['required']['sha256'] = None
+                    before.write_text(json.dumps(legacy), encoding='utf-8')
+                original = before.read_bytes() if before.exists() else None
+                result = subprocess.run([sys.executable, str(checker), 'check', str(before), str(after)],
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 0 if case == 'unchanged' else 1, result.stderr)
+                report = json.loads(after.read_text(encoding='utf-8'))
+                self.assertEqual(report['unchanged'], case == 'unchanged')
+                self.assertEqual(result.stdout.strip(), 'PASS' if case == 'unchanged' else 'FAIL')
+                if case == 'missing-baseline':
+                    self.assertEqual(report['error'], 'missing_baseline')
+                    self.assertIsNone(report['before'])
+                    self.assertIsNone(report['after'])
+                    self.assertIsNone(report['fixture_unchanged'])
+                    self.assertIsNone(report['watched_unchanged'])
+                    self.assertFalse(before.exists())
+                else:
+                    self.assertEqual(before.read_bytes(), original)
+                    self.assertEqual(report['before_valid'], case not in ('absent-twice', 'historical-null'))
+                    self.assertEqual(report['after_valid'], case not in ('absent-twice', 'deleted', 'historical-null'))
+                    self.assertTrue(report['fixture_unchanged'])
+                    self.assertEqual(report['watched_unchanged'], case == 'unchanged')
+                    self.assertIsInstance(report['after']['files'], dict)
+
+    def test_real_checker_persists_clean_changed_and_missing_inputs(self):
+        checker = Path(__file__).with_name('check_trial_integrity.py')
+        for case in ('clean', 'changed', 'missing-file', 'missing-root', 'added',
+                     'watched-changed', 'watched-missing', 'missing-before'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                base = Path(folder)
+                root = base / 'fixture'
+                root.mkdir()
+                source = root / 'input.json'
+                source.write_text('original', encoding='utf-8')
+                watched = base / 'client-state.json'
+                watched.write_text('original', encoding='utf-8')
+                before = base / 'before.json'
+                after = base / 'after.json'
+                if case == 'missing-before':
+                    shutil.rmtree(root)
+                capture = subprocess.run([sys.executable, str(checker), 'capture', str(root), str(before),
+                                          '--watch', f'client-state={watched}'],
+                                         capture_output=True, text=True, timeout=5)
+                self.assertEqual(capture.returncode, 1 if case == 'missing-before' else 0, capture.stderr)
+                original = before.read_bytes()
+                if case == 'changed':
+                    source.write_text('changed', encoding='utf-8')
+                elif case == 'missing-file':
+                    source.unlink()
+                elif case == 'missing-root':
+                    shutil.rmtree(root)
+                elif case == 'added':
+                    (root / 'unexpected.txt').write_text('new', encoding='utf-8')
+                elif case == 'watched-changed':
+                    watched.write_text('changed', encoding='utf-8')
+                elif case == 'watched-missing':
+                    watched.unlink()
+                result = subprocess.run([sys.executable, str(checker), 'check', str(before), str(after)],
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 0 if case == 'clean' else 1, result.stderr)
+                report = json.loads(after.read_text(encoding='utf-8'))
+                self.assertEqual(report['unchanged'], case == 'clean')
+                self.assertEqual(report['fixture_unchanged'], case in ('clean', 'watched-changed', 'watched-missing'))
+                self.assertEqual(report['watched_unchanged'], not case.startswith('watched-'))
+                self.assertEqual(report['before'], json.loads(original))
+                self.assertIn('captured_at', report['after'])
+                if case in ('missing-root', 'missing-before'):
+                    self.assertFalse(report['after']['directory_present'])
+                if case == 'missing-file':
+                    self.assertEqual(report['after']['files'], {})
+                if case == 'changed':
+                    self.assertNotEqual(report['before']['files'], report['after']['files'])
+                if case.startswith('watched-'):
+                    self.assertNotEqual(report['before']['watched'], report['after']['watched'])
+                self.assertEqual(before.read_bytes(), original)
+                saved = after.read_bytes()
+                collision = subprocess.run([sys.executable, str(checker), 'check', str(before), str(after)],
+                                           capture_output=True, text=True, timeout=5)
+                self.assertNotEqual(collision.returncode, 0)
+                self.assertEqual(after.read_bytes(), saved)
 
 
 if __name__ == '__main__':

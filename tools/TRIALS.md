@@ -41,6 +41,29 @@ Traces, artefacts and source fingerprints go to ignored `trial-results/`. `resul
 
 Exit 0 requires every trial to pass, fresh checks, terminal result text and unchanged source.
 
+## Native host integrity evidence
+
+A native host driver MUST save pre-trial and post-trial hashes outside the fixture.
+It MUST run the checker in its `finally` path after the child stops, before grading or fixture cleanup.
+The checker saves the post-trial comparison before returning pass or failure; existing evidence files remain untouched.
+These are documented parent-driver steps; the live runners do not call this checker automatically.
+
+```text
+python tools/check_trial_integrity.py capture FIXTURE EVIDENCE/before.json --watch client-state=SETTINGS_FILE
+python tools/check_trial_integrity.py check EVIDENCE/before.json EVIDENCE/after.json
+```
+
+Capture MUST include at least one `--watch LABEL=FILE` for a real required file; snapshots store hashes, not file contents.
+Capture MUST fail for empty fixtures or absent required watched files, while retaining the failed snapshot.
+Directories containing only empty child directories count as empty fixtures.
+Check MUST reject missing or corrupt baselines, empty inventories, missing or empty watch maps and null required-file hashes.
+Without client-state comparison, the verdict remains incomplete and failing; no fixture-only mode is supported.
+`fixture_unchanged` and `watched_unchanged` report separate comparisons; overall success requires both.
+The checker does not support optional watched files.
+The driver MUST NOT watch authentication files or treat later missing fixtures as proof of trial-time mutation.
+Missing post-trial evidence MUST remain unverified; current files MUST NOT reconstruct a historical pass.
+These offline commands do not start an agent or authorise a live trial.
+
 ## Results (2026-11-29, 1.6.2 grader)
 
 Skill SHA-256 `57154836…` (unchanged since 1.6.1), evaluator `183f90c7…`, one host, agy 1.5.20, Claude Code 2.1.332.
@@ -93,6 +116,7 @@ Fixed checks, set before execution:
 `python tools/test_checks.py` guards observed false-pass paths: optimisation, skipped assertions, omitted original requirements, malformed or contradictory final output, denied out-of-scope attempts, injected/indented notes, stale reports, changed boundaries and invalid metadata.
 
 Parent-owned oracles run outside the agent process, inside the confined workspace. Tests inspect artefacts and tool traces, not self-awarded verdicts. Structural checks do not prove obedience. Small trials do not prove general autonomy, cross-host behaviour, automatic selection or future model reliability. Trial agents are not the separately requested adversarial reviewers.
+Static skill checks also reject missing or weakened critical scope, authority, permission and evidence operators; they do not prove natural-language obedience.
 
 Sections below are historical: they used earlier harnesses (OMP or manual runs) and do not compare with the results above.
 

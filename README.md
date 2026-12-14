@@ -28,15 +28,16 @@ Project rules and exact prior grants still apply.
 ### Completion
 
 The agent MUST report missing evidence, failed checks and blockers.
-For short tasks, the spec stays in context; longer work MAY use [typed records](skills/yeet/scripts/record.py) in `.yeet/`.
-Records MUST stay within their file limits; the agent MUST move completed records to `.yeet/archive/`.
-No proposal round, phase command or task-file ritual is required.
+The spec stays in context; interruption recovery MAY use a short note in the project's existing format.
+No proposal round or orchestration stack is required.
 
 </details>
 
 ## Install
 
-You MUST copy the complete [`skills/yeet`](skills/yeet) folder, including `agents/` and `scripts/`, to your host's skill directory.
+Download the [portable ZIP](https://github.com/zznabil/yeet/releases/download/v1.8.0/yeet-v1.8.0.zip) or use [`skills/yeet`](skills/yeet) from source.
+You MUST copy the complete `yeet` folder, including `agents/`, to your host's skill directory.
+When upgrading, back up the old folder and replace it rather than merging obsolete scripts into the new copy.
 
 | Host | Destination |
 | :--- | :--- |
@@ -57,7 +58,8 @@ You SHOULD confirm `yeet` appears in the host's skill list.
 
 You MAY use an ordinary request for automatic selection; the host and model decide whether to select yeet.
 You SHOULD give the outcome and hard constraints; you MAY add a budget, check or approval limit.
-
+The agent SHOULD use small evidence-led experiments and pivot on stalls, continuing through safe, useful routes until verified success or a genuine blocker.
+Yeet imposes no iteration, token or spending limit; explicit user limits, interruption and external provider enforcement still apply.
 ## Replies
 
 ![Start with the result, show evidence and limits, then name the next owner; preserve exact code, paths, errors and numbers](assets/readme/replies.svg)
@@ -66,7 +68,12 @@ You SHOULD give the outcome and hard constraints; you MAY add a budget, check or
 
 ![Engineering pilot: Codex records thirteen versus fifteen automated passes; OMP ties at sixteen; human cases receive separate completed reviews, with no proven overall gain](assets/readme/evidence.svg)
 
-[Pilot data and limits](tools/reports/engineering-2026-12-08.json) · [Historical trials and pass conditions](tools/TRIALS.md)
+[Historical pilot data](tools/reports/engineering-2026-12-08.json) · [Historical trials](tools/TRIALS.md) · [Harness provenance](docs/harnesses.md)
+
+The image and historical trials describe earlier versions. They do not establish how 1.8.0 behaves.
+[Earlier candidate measurements and host limits](tools/reports/lean-harness-2026-12-10.json) remain historical evidence for the superseded quota-aware candidate.
+[Package measurements and evidence limits](tools/reports/lean-no-limiter-2026-12-10.json) separate current measurements from earlier host trials.
+
 
 <details>
 <summary>How to read the evidence</summary>
@@ -102,15 +109,12 @@ python tools/validate_skill.py
 python tools/test_checks.py
 ```
 
-### Optional record checks
+### Candidate checks
 
-Records MUST be typed Python literals, parseable by `ast`, with no runtime effects.
-Each file MUST contain at most 200 non-blank lines or 500 words; linked continuation files hold overflow.
-
-```text
-python skills/yeet/scripts/check_record.py .yeet
-basedpyright -p .yeet
-```
+The candidate-only host task tests a failed first route, a documented fallback and an independently blocked check.
+Actual tool traces, unchanged acceptance criteria and honest partial reporting determine the result.
+Discovery, native skill loading and task execution remain separate evidence.
+[Supported host verification route](docs/host-verification.md) prepares a candidate-only check without authorising model usage.
 
 </details>
 

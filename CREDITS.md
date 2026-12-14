@@ -1,6 +1,9 @@
 # Design sources
 
 Independent rewrite. Ideas absorbed; no reference skill, hook or runtime required.
+The [harness reference library](docs/harnesses.md) records primary sources for maintainers, outside the portable skill.
+It is not loaded for ordinary tasks; published benchmark claims do not establish yeet performance.
+
 
 - [OpenSpec](https://github.com/Fission-AI/OpenSpec): observable requirements and scenarios; retain specs, drop phase machinery. Re-reviewed at `f1cd852f`: absorb "the case the user would most hate to see broken" and removal/rename verification. Rejected: living `openspec/specs` tree, change folders, delta merge/archive, 13-skill router, CLI/stores/schemas and explore-only mode.
 - [unlazy](https://github.com/Leonxlnx/unlazy): evidence before completion, complete outcome coverage and integration checks; no gate runner or hook.
