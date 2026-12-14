@@ -1,6 +1,6 @@
 {
   "date": "2026-12-10",
-  "status": "Safeguard successor has round-12 Codex and round-13 Claude observations on 226c8520; Claude client integrity is not passed; historical evidence retains its original scope",
+  "status": "Scope successor cda73ea7 restores the explicit unrelated-work prohibition at 900 words; no live trial covers this hash; rounds 12-13 remain historical on 226c8520",
   "reconciliation": {
     "recorded_on": "2026-12-14",
     "original_report_date": "2026-12-10",
@@ -8,8 +8,8 @@
     "historical_sections": "host_tested_skill_sha256, codex, claude and verification_cost describe the original council on 7e0c8354cd7a8b4dbd799bb8b92285c77f389056cbc8bca6aed43c624048f60d; safeguard_successor.completed_trials describes the later successor"
   },
   "host_tested_skill_sha256": "7e0c8354cd7a8b4dbd799bb8b92285c77f389056cbc8bca6aed43c624048f60d",
-  "successor_skill_sha256": "226c85201d541611de213a8c28694e568bd263dfa873cc91e89f50f772005f64",
-  "previous_successor_skill_sha256": "5f7a1042a7c61c5baa2c907af34e29ed02675e20394cf830fbd6e42d28ce1a9e",
+  "successor_skill_sha256": "cda73ea7769705509ab1b0dc132034253af122e712720f39868a6f15f2df7d1d",
+  "previous_successor_skill_sha256": "226c85201d541611de213a8c28694e568bd263dfa873cc91e89f50f772005f64",
   "scope": "No yeet quota limiter, replacement iteration/token/spending cap, public write, install update, provider change or permission relaxation",
   "changes": [
     "Evidence-led experiments and pivots continue through useful safe routes; explicit user limits and provider enforcement remain boundaries",
@@ -25,12 +25,14 @@
     "historical_round3": {"loaded_bytes": 5818, "loaded_words": 864, "tokens": 1121, "portable_bytes": 6034, "kernel_words": 313},
     "historical_round4": {"loaded_bytes": 6002, "loaded_words": 889, "tokens": 1154, "portable_bytes": 6218, "kernel_words": 321},
     "historical_d77ddde46e": {"loaded_bytes": 6054, "loaded_words": 895, "tokens": 1163, "portable_bytes": 6270, "kernel_words": 321},
-    "current": {"loaded_bytes": 6052, "loaded_words": 895, "tokens": 1166, "portable_bytes": 6268, "kernel_words": 321, "repository_provenance_bytes": 4749},
-    "reduction_percent_from_1_7_0": {"loaded_bytes": 53.35, "loaded_words": 54.43, "tokens": 58.21, "portable_bytes": 61.87},
-    "portable_plus_repository_provenance_bytes": 11017,
-    "guide_measurement_scope": "Guide byte totals are the original frozen-report snapshot, not the later offline-checker documentation",
-    "maintainer_verification_guide_bytes": 14914,
-    "portable_plus_provenance_and_verification_guide_bytes": 25931,
+    "historical_226c8520": {"loaded_bytes": 6052, "loaded_words": 895, "tokens": 1166, "portable_bytes": 6268, "kernel_words": 321, "repository_provenance_bytes": 4749},
+    "current": {"loaded_bytes": 6091, "loaded_words": 900, "tokens": 1173, "portable_bytes": 6307, "kernel_words": 321, "repository_provenance_bytes": 4749},
+    "reduction_percent_from_1_7_0": {"loaded_bytes": 53.05, "loaded_words": 54.18, "tokens": 57.96, "portable_bytes": 61.63},
+    "portable_plus_repository_provenance_bytes": 11056,
+    "historical_guide_at_safeguard_freeze": {"maintainer_verification_guide_bytes": 14914, "portable_plus_provenance_and_verification_guide_bytes": 25931},
+    "guide_measurement_scope": "Current guide bytes include offline collector instructions and the scope-successor quote; earlier frozen totals remain separately labelled",
+    "maintainer_verification_guide_bytes": 16644,
+    "portable_plus_provenance_and_verification_guide_bytes": 27700,
     "limits": "Retained-material totals separately expose provenance and the optional maintainer guide; no total-repository size reduction is claimed"
   },
   "historical_round3_static_checks": [
@@ -118,6 +120,7 @@
     "codex_only_preflight": {"evidence": "trial-results/lean-harness/round7-model-free/report.json", "model_calls": 0, "proposed_codex_turns": 1, "proposed_claude_turns": 0, "native_loading": "unverified without inference", "controls": "Exact discovery, named MXC profile, denied skill/source reads and writes, readable fresh fallback, supported explicit native shell selector"}
   },
   "safeguard_successor": {
+    "evidence_scope": "Historical successor 226c8520 only; the scope successor has a different hash and no live trial",
     "change": "Capture restorable state, including unsaved work, before closing or restarting anything the user has open; stop if preservation is unavailable; verify restoration afterwards",
     "approval": "Separate exact-target approval requirements remain unchanged; preservation is not permission",
     "concision": "Remove duplicated opening ownership/native-reasoning wording; ownership remains in the description and native reasoning in Act; retain the unchanged 900-word static budget",
@@ -167,5 +170,20 @@
     ],
     "limits": "Successor loading and read-only fallback are observed in rounds 12-13; static wording and quotation do not prove approval refusal or actual restoration; Claude client integrity is not passed and its cause remains unknown"
   },
-  "next_gate": "Review reconciled successor observations and unresolved historical integrity limits before council/CI; no automatic live rerun, publication or install changes"
+  "scope_successor": {
+    "recorded_on": "2026-12-14",
+    "skill_sha256": "cda73ea7769705509ab1b0dc132034253af122e712720f39868a6f15f2df7d1d",
+    "word_count": 900,
+    "scope_wording": "It MUST preserve required interfaces, data, accessibility, error handling and recovery; it MUST NOT silently narrow the outcome or add unrelated work.",
+    "material_defaults": "It SHOULD resolve routine gaps through inspection and reversible defaults without reapproval, disclosing material defaults.",
+    "caller_scope": "Required interface preservation and affected-caller checks remain mandatory; necessary caller fixes are related work, not speculative expansion",
+    "static_coverage": "Existing validator now binds critical scope, authority, permission and evidence concepts to their operators; targeted deletion and weakening cases remain static checks, not proof of obedience",
+    "verification_record": "trial-results/lean-harness/round18-scope-successor/report.json",
+    "model_free_loading_record": "trial-results/lean-harness/round18-scope-successor/loading-comparison.json; synthetic local-only loading evidence, never behaviour",
+    "live_host_calls": 0,
+    "historical_trials": "Rounds 12-13 bind 226c8520, not this hash; their original records remain unchanged and Claude client integrity remains not passed",
+    "previous_disclosure": "Exact pre-edit snapshot: trial-results/lean-harness/round18-scope-successor/previous-disclosure.json",
+    "limits": "No live trial, actual restart, settings mutation or general behavioural improvement is claimed"
+  },
+  "next_gate": "Review the scope successor's static and model-free records alongside historical integrity limits; no automatic live trial, publication or install changes"
 }

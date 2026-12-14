@@ -116,6 +116,7 @@ Fixed checks, set before execution:
 `python tools/test_checks.py` guards observed false-pass paths: optimisation, skipped assertions, omitted original requirements, malformed or contradictory final output, denied out-of-scope attempts, injected/indented notes, stale reports, changed boundaries and invalid metadata.
 
 Parent-owned oracles run outside the agent process, inside the confined workspace. Tests inspect artefacts and tool traces, not self-awarded verdicts. Structural checks do not prove obedience. Small trials do not prove general autonomy, cross-host behaviour, automatic selection or future model reliability. Trial agents are not the separately requested adversarial reviewers.
+Static skill checks also reject missing or weakened critical scope, authority, permission and evidence operators; they do not prove natural-language obedience.
 
 Sections below are historical: they used earlier harnesses (OMP or manual runs) and do not compare with the results above.
 

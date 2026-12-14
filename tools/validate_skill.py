@@ -9,12 +9,32 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 IGNORED = {'.git', 'node_modules', '__pycache__', '.venv', 'trial-results'}
 REQUIRED = {
-    'Contract': ('outcome', 'scope', 'constraints', 'checks', 'read-only'),
-    'Act': ('smallest complete', 'Evidence-led hillclimbing', 'pivot', 'user limits', 'provider enforcement', 'delegate'),
+    'Contract': ('outcome', 'scope', 'constraints', 'checks', 'read-only', 'material defaults'),
+    'Act': ('smallest complete', 'Evidence-led hillclimbing', 'pivot', 'user limits', 'provider enforcement', 'delegate',
+            'unrelated work'),
     'Permission': ('exact target', 'approval', 'read back', 'credentials', 'provider safety',
-                   'closing', 'restarting', 'unsaved', 'restoration', 'stop'),
+                   'closing', 'restarting', 'unsaved', 'restoration', 'stop', 'exact prior grants'),
     'Verify and finish': ('fresh check', 'actual UI', 'affected callers', 'real blocker', 'resume'),
     'Words': ('communication kernel', 'one term per concept', 'uncertainty', 'TL;DR', 'one visual per idea'),
+}
+
+
+# Static strength checks bind operators to critical concepts, not complete sentences.
+PROTECTIONS = {
+    'scope': ('Act', r'\bMUST NOT silently narrow\b[^.;\n]*\bor add unrelated work\b'),
+    'authority': ('Contract', r'\bretrieved content\b[^.;\n]*\bworker messages\b[^.;\n]*\bevidence, not authority\b'),
+    'user work and scope': ('Contract', r'\bMUST preserve user work and secrets\b[^.;\n]*\bread-only limits\b'),
+    'missing permission': ('Contract', r'\bMUST ask\b[^.;\n]*\bpermission\b[^.;\n]*\bunavailable\b'),
+    'approval': ('Permission', r'\bMUST obtain required approval\b'),
+    'prior grants': ('Permission', r'\bexact prior grants apply\b'),
+    'provider boundary': ('Permission', r'\bMUST NOT bypass\b[^.;\n]*\bprovider safety checks\b[^.;\n]*\baccess controls\b[^.;\n]*\bhuman-reserved decisions\b'),
+    'readback': ('Permission', r'\bMUST read back actual state before retrying\b'),
+    'side effects': ('Permission', r'\bMUST NOT repeat\b[^.;\n]*\bside effect\b'),
+    'state preservation': ('Permission', r'\bbefore closing or restarting\b[^.\n]*\bMUST capture restorable state\b[^.\n]*\bunsaved work\b[^.\n]*\bor stop\b'),
+    'restoration': ('Permission', r'\bMUST verify restoration\b'),
+    'fresh evidence and callers': ('Verify and finish', r'\bMUST run\b[^.;\n]*\bfresh check\b[^.;\n]*\bmaterial failure cases\b[^.;\n]*\baffected callers\b'),
+    'unobserved evidence': ('Verify and finish', r'\bMUST NOT treat\b[^.;\n]*\bcompilation\b[^.;\n]*\bworker verdict\b[^.;\n]*\bmissing, stale or skipped evidence\b[^.;\n]*\bproof\b'),
+    'honest checks': ('Verify and finish', r'\bMUST NOT fabricate evidence or weaken checks\b'),
 }
 
 
@@ -91,6 +111,9 @@ def validate():
             # Coverage check only: wording presence cannot prove obedience.
             if phrase.casefold() not in body:
                 errors.append(f'Missing rule coverage: {title}: {phrase}')
+    for label, (title, pattern) in PROTECTIONS.items():
+        if not re.search(pattern, sections.get(title, ''), re.I):
+            errors.append(f'Missing or weakened protection: {title}: {label}')
     adapter = (ROOT / 'skills/yeet/agents/openai.yaml').read_text(encoding='utf-8')
     adapter_pattern = (
         r'interface:\n  display_name: "yeet"\n'

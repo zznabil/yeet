@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -256,6 +257,20 @@ class OracleChecks(unittest.TestCase):
                         incomplete = original_skill.replace(permission, permission.replace(coverage, ''))
                         skill.write_text(incomplete, encoding='utf-8')
                         self.assertEqual(validator.validate(), 1)
+                for label, (title, pattern) in validator.PROTECTIONS.items():
+                    body = original_skill.split(f'## {title}\n', 1)[1].split('\n## ', 1)[0]
+                    match = re.search(pattern, body, re.I)
+                    self.assertIsNotNone(match, label)
+                    protected = match.group()
+                    weakened = protected.replace('MUST', 'SHOULD').replace(
+                        'not authority', 'also authority').replace('grants apply', 'grants lapse')
+                    for replacement in ('', weakened):
+                        with self.subTest(protection=label, replacement=replacement):
+                            damaged = body.replace(protected, replacement, 1)
+                            skill.write_text(original_skill.replace(body, damaged, 1), encoding='utf-8')
+                            self.assertEqual(validator.validate(), 1)
+                # Link cases need budget headroom without removing any policy protection.
+                link_skill = original_skill.replace('Minimise avoidable human effort with host tools.\n', '')
                 (skill.parent / 'asset.txt').write_text('portable fixture', encoding='utf-8')
                 for link in ('[asset](asset.txt)', '![asset](asset.txt)', '[site](https://example.invalid/)',
                              '[asset](asset.txt "caption")', "[asset](asset.txt 'caption')",
@@ -269,7 +284,7 @@ class OracleChecks(unittest.TestCase):
                              '![asset][ref]\n[ref]:\n asset.txt',
                              '[asset][ref]\r\n[ref]:\r\n asset.txt'):
                     with self.subTest(portable_link=link):
-                        skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8', newline='')
+                        skill.write_text(link_skill + '\n' + link + '\n', encoding='utf-8', newline='')
                         self.assertEqual(validator.validate(), 0)
                 for link in ('[outside](../../README.md)', '[outside](%2e%2e/%2e%2e/README.md)',
                              '![outside](../../README.md)', '[outside][ref]\n[ref]: ../../README.md',
@@ -288,7 +303,7 @@ class OracleChecks(unittest.TestCase):
                              '![outside][ref]\n[ref]:\n ../../README.md',
                              '[outside][ref]\r\n[ref]:\r\n ../../README.md'):
                     with self.subTest(escaping_link=link):
-                        skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8', newline='')
+                        skill.write_text(link_skill + '\n' + link + '\n', encoding='utf-8', newline='')
                         self.assertEqual(validator.validate(), 1)
 
     def test_boundary_change_invalidates_passing_trial_evidence(self):
