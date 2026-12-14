@@ -32,9 +32,14 @@ def _snapshot(root: Path, watched: dict[str, str]) -> dict:
                         for name, value in watched.items()}}
 
 
-def _save(output: Path, root: Path, watched: dict[str, str], value: dict) -> None:
+def _valid(snapshot: dict) -> bool:
+    return snapshot['directory_present'] and all(
+        entry['sha256'] is not None for entry in snapshot['watched'].values())
+
+
+def _save(output: Path, root: Path | None, watched: dict[str, str], value: dict) -> None:
     destination = output.resolve()
-    if destination.is_relative_to(root) or str(destination) in watched.values():
+    if (root is not None and destination.is_relative_to(root)) or str(destination) in watched.values():
         raise ValueError('Evidence output must be outside monitored inputs')
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x', encoding='utf-8') as stream:
@@ -63,15 +68,26 @@ def main() -> int:
             watched[label] = str(Path(path).resolve())
         snapshot = _snapshot(root, watched)
         _save(args.output, root, watched, snapshot)
-        return 0 if snapshot['directory_present'] else 1
-    before = json.loads(args.before.read_text(encoding='utf-8'))
+        return 0 if _valid(snapshot) else 1
+    if args.output.resolve() == args.before.resolve():
+        parser.error('Comparison output must differ from the baseline')
+    try:
+        before = json.loads(args.before.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        _save(args.output, None, {}, {'before': None, 'after': None, 'unchanged': False,
+                                    'error': 'missing_baseline'})
+        print('FAIL')
+        return 1
     root = Path(before['root'])
     watched = {name: entry['path'] for name, entry in before['watched'].items()}
+    before_valid = _valid(before)
     try:
         after = _snapshot(root, watched)
-        unchanged = before['directory_present'] and after['directory_present'] and all(
+        after_valid = _valid(after)
+        unchanged = before_valid and after_valid and all(
             before[key] == after[key] for key in ('root', 'files', 'watched'))
-        report = {'before': before, 'after': after, 'unchanged': unchanged}
+        report = {'before': before, 'after': after, 'before_valid': before_valid,
+                  'after_valid': after_valid, 'unchanged': unchanged}
     except OSError as error:
         report = {'before': before, 'after': None, 'unchanged': False, 'error': type(error).__name__}
     _save(args.output, root, watched, report)

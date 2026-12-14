@@ -52,7 +52,10 @@ python tools/check_trial_integrity.py capture FIXTURE EVIDENCE/before.json --wat
 python tools/check_trial_integrity.py check EVIDENCE/before.json EVIDENCE/after.json
 ```
 
-`--watch` MAY name additional files; snapshots store hashes, not file contents.
+`--watch` MAY name additional required files; snapshots store hashes, not file contents.
+Capture MUST fail when a required watched file is absent, while retaining the failed snapshot.
+Check MUST reject missing baselines and historical baselines with null required-file hashes.
+The checker does not support optional watched files.
 The driver MUST NOT watch authentication files or treat later missing fixtures as proof of trial-time mutation.
 Missing post-trial evidence MUST remain unverified; current files MUST NOT reconstruct a historical pass.
 These offline commands do not start an agent or authorise a live trial.

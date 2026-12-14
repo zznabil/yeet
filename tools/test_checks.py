@@ -437,6 +437,53 @@ class OracleChecks(unittest.TestCase):
 
 
 class TrialIntegrityChecks(unittest.TestCase):
+    def test_required_watched_files_and_baselines_through_real_cli(self):
+        checker = Path(__file__).with_name('check_trial_integrity.py')
+        for case in ('absent-twice', 'deleted', 'changed', 'unchanged',
+                     'missing-baseline', 'historical-null'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                base = Path(folder)
+                root = base / 'fixture'
+                root.mkdir()
+                (root / 'input.json').write_text('input', encoding='utf-8')
+                watched = base / 'required.json'
+                if case != 'absent-twice':
+                    watched.write_text('original', encoding='utf-8')
+                before = base / 'before.json'
+                after = base / 'after.json'
+                capture = subprocess.run([sys.executable, str(checker), 'capture', str(root), str(before),
+                                          '--watch', f'required={watched}'],
+                                         capture_output=True, text=True, timeout=5)
+                self.assertEqual(capture.returncode, 1 if case == 'absent-twice' else 0, capture.stderr)
+                self.assertTrue(before.is_file())
+                if case in ('deleted', 'historical-null'):
+                    watched.unlink()
+                elif case == 'changed':
+                    watched.write_text('changed', encoding='utf-8')
+                elif case == 'missing-baseline':
+                    before.unlink()
+                if case == 'historical-null':
+                    legacy = json.loads(before.read_text(encoding='utf-8'))
+                    legacy['watched']['required']['sha256'] = None
+                    before.write_text(json.dumps(legacy), encoding='utf-8')
+                original = before.read_bytes() if before.exists() else None
+                result = subprocess.run([sys.executable, str(checker), 'check', str(before), str(after)],
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 0 if case == 'unchanged' else 1, result.stderr)
+                report = json.loads(after.read_text(encoding='utf-8'))
+                self.assertEqual(report['unchanged'], case == 'unchanged')
+                self.assertEqual(result.stdout.strip(), 'PASS' if case == 'unchanged' else 'FAIL')
+                if case == 'missing-baseline':
+                    self.assertEqual(report['error'], 'missing_baseline')
+                    self.assertIsNone(report['before'])
+                    self.assertIsNone(report['after'])
+                    self.assertFalse(before.exists())
+                else:
+                    self.assertEqual(before.read_bytes(), original)
+                    self.assertEqual(report['before_valid'], case not in ('absent-twice', 'historical-null'))
+                    self.assertEqual(report['after_valid'], case not in ('absent-twice', 'deleted', 'historical-null'))
+                    self.assertIsInstance(report['after']['files'], dict)
+
     def test_real_checker_persists_clean_changed_and_missing_inputs(self):
         checker = Path(__file__).with_name('check_trial_integrity.py')
         for case in ('clean', 'changed', 'missing-file', 'missing-root', 'added',
