@@ -437,6 +437,43 @@ class OracleChecks(unittest.TestCase):
 
 
 class TrialIntegrityChecks(unittest.TestCase):
+    def test_empty_fixtures_and_historical_empty_baselines_through_real_cli(self):
+        checker = Path(__file__).with_name('check_trial_integrity.py')
+        for case in ('empty', 'empty-children', 'historical-empty', 'historical-empty-children'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                base = Path(folder)
+                root = base / 'fixture'
+                root.mkdir()
+                if case.endswith('children'):
+                    (root / 'nested/empty').mkdir(parents=True)
+                watched = base / 'required.json'
+                watched.write_text('unchanged', encoding='utf-8')
+                before = base / 'before.json'
+                after = base / 'after.json'
+                if case.startswith('historical'):
+                    (root / 'input.json').write_text('input', encoding='utf-8')
+                capture = subprocess.run([sys.executable, str(checker), 'capture', str(root), str(before),
+                                          '--watch', f'required={watched}'],
+                                         capture_output=True, text=True, timeout=5)
+                self.assertEqual(capture.returncode, 0 if case.startswith('historical') else 1, capture.stderr)
+                if case.startswith('historical'):
+                    (root / 'input.json').unlink()
+                    legacy = json.loads(before.read_text(encoding='utf-8'))
+                    legacy['files'] = {}
+                    before.write_text(json.dumps(legacy), encoding='utf-8')
+                original = before.read_bytes()
+                result = subprocess.run([sys.executable, str(checker), 'check', str(before), str(after)],
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                report = json.loads(after.read_text(encoding='utf-8'))
+                self.assertTrue(report['before']['directory_present'])
+                self.assertEqual(report['before']['files'], {})
+                self.assertFalse(report['before_valid'])
+                self.assertFalse(report['fixture_unchanged'])
+                self.assertTrue(report['watched_unchanged'])
+                self.assertFalse(report['unchanged'])
+                self.assertEqual(before.read_bytes(), original)
+
     def test_required_watched_files_and_baselines_through_real_cli(self):
         checker = Path(__file__).with_name('check_trial_integrity.py')
         for case in ('absent-twice', 'deleted', 'changed', 'unchanged',
@@ -477,11 +514,15 @@ class TrialIntegrityChecks(unittest.TestCase):
                     self.assertEqual(report['error'], 'missing_baseline')
                     self.assertIsNone(report['before'])
                     self.assertIsNone(report['after'])
+                    self.assertIsNone(report['fixture_unchanged'])
+                    self.assertIsNone(report['watched_unchanged'])
                     self.assertFalse(before.exists())
                 else:
                     self.assertEqual(before.read_bytes(), original)
                     self.assertEqual(report['before_valid'], case not in ('absent-twice', 'historical-null'))
                     self.assertEqual(report['after_valid'], case not in ('absent-twice', 'deleted', 'historical-null'))
+                    self.assertTrue(report['fixture_unchanged'])
+                    self.assertEqual(report['watched_unchanged'], case == 'unchanged')
                     self.assertIsInstance(report['after']['files'], dict)
 
     def test_real_checker_persists_clean_changed_and_missing_inputs(self):
@@ -522,6 +563,8 @@ class TrialIntegrityChecks(unittest.TestCase):
                 self.assertEqual(result.returncode, 0 if case == 'clean' else 1, result.stderr)
                 report = json.loads(after.read_text(encoding='utf-8'))
                 self.assertEqual(report['unchanged'], case == 'clean')
+                self.assertEqual(report['fixture_unchanged'], case in ('clean', 'watched-changed', 'watched-missing'))
+                self.assertEqual(report['watched_unchanged'], not case.startswith('watched-'))
                 self.assertEqual(report['before'], json.loads(original))
                 self.assertIn('captured_at', report['after'])
                 if case in ('missing-root', 'missing-before'):

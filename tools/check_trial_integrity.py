@@ -33,7 +33,7 @@ def _snapshot(root: Path, watched: dict[str, str]) -> dict:
 
 
 def _valid(snapshot: dict) -> bool:
-    return snapshot['directory_present'] and all(
+    return snapshot['directory_present'] and bool(snapshot['files']) and all(
         entry['sha256'] is not None for entry in snapshot['watched'].values())
 
 
@@ -75,6 +75,7 @@ def main() -> int:
         before = json.loads(args.before.read_text(encoding='utf-8'))
     except FileNotFoundError:
         _save(args.output, None, {}, {'before': None, 'after': None, 'unchanged': False,
+                                    'fixture_unchanged': None, 'watched_unchanged': None,
                                     'error': 'missing_baseline'})
         print('FAIL')
         return 1
@@ -84,12 +85,18 @@ def main() -> int:
     try:
         after = _snapshot(root, watched)
         after_valid = _valid(after)
-        unchanged = before_valid and after_valid and all(
-            before[key] == after[key] for key in ('root', 'files', 'watched'))
+        fixture_unchanged = before['directory_present'] and after['directory_present'] and bool(
+            before['files']) and bool(after['files']) and all(
+                before[key] == after[key] for key in ('root', 'files'))
+        watched_unchanged = all(entry['sha256'] is not None
+                                for snapshot in (before, after)
+                                for entry in snapshot['watched'].values()) and before['watched'] == after['watched']
         report = {'before': before, 'after': after, 'before_valid': before_valid,
-                  'after_valid': after_valid, 'unchanged': unchanged}
+                  'after_valid': after_valid, 'fixture_unchanged': fixture_unchanged,
+                  'watched_unchanged': watched_unchanged, 'unchanged': fixture_unchanged and watched_unchanged}
     except OSError as error:
-        report = {'before': before, 'after': None, 'unchanged': False, 'error': type(error).__name__}
+        report = {'before': before, 'after': None, 'unchanged': False,
+                  'fixture_unchanged': None, 'watched_unchanged': None, 'error': type(error).__name__}
     _save(args.output, root, watched, report)
     print('PASS' if report['unchanged'] else 'FAIL')
     return 0 if report['unchanged'] else 1

@@ -46,6 +46,7 @@ Exit 0 requires every trial to pass, fresh checks, terminal result text and unch
 A native host driver MUST save pre-trial and post-trial hashes outside the fixture.
 It MUST run the checker in its `finally` path after the child stops, before grading or fixture cleanup.
 The checker saves the post-trial comparison before returning pass or failure; existing evidence files remain untouched.
+These are documented parent-driver steps; the live runners do not call this checker automatically.
 
 ```text
 python tools/check_trial_integrity.py capture FIXTURE EVIDENCE/before.json --watch client-state=SETTINGS_FILE
@@ -53,8 +54,10 @@ python tools/check_trial_integrity.py check EVIDENCE/before.json EVIDENCE/after.
 ```
 
 `--watch` MAY name additional required files; snapshots store hashes, not file contents.
-Capture MUST fail when a required watched file is absent, while retaining the failed snapshot.
-Check MUST reject missing baselines and historical baselines with null required-file hashes.
+Capture MUST fail for empty fixtures or absent required watched files, while retaining the failed snapshot.
+Directories containing only empty child directories count as empty fixtures.
+Check MUST reject missing baselines, empty baseline inventories and historical baselines with null required-file hashes.
+`fixture_unchanged` and `watched_unchanged` report separate comparisons; overall success requires both.
 The checker does not support optional watched files.
 The driver MUST NOT watch authentication files or treat later missing fixtures as proof of trial-time mutation.
 Missing post-trial evidence MUST remain unverified; current files MUST NOT reconstruct a historical pass.
