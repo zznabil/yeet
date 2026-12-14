@@ -1,0 +1,83 @@
+"""Persist native trial integrity evidence before grading; never run an agent."""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+
+
+def _digest(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(65536), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _snapshot(root: Path, watched: dict[str, str]) -> dict:
+    files = {}
+    def failed(error):
+        raise error
+    if root.is_dir():
+        for directory, _, names in os.walk(root, onerror=failed):
+            for name in names:
+                path = Path(directory) / name
+                files[path.relative_to(root).as_posix()] = _digest(path)
+    return {'captured_at': datetime.now(timezone.utc).isoformat(),
+            'root': str(root), 'directory_present': root.is_dir(), 'files': files,
+            'watched': {name: {'path': value, 'sha256': _digest(Path(value)) if Path(value).exists() else None}
+                        for name, value in watched.items()}}
+
+
+def _save(output: Path, root: Path, watched: dict[str, str], value: dict) -> None:
+    destination = output.resolve()
+    if destination.is_relative_to(root) or str(destination) in watched.values():
+        raise ValueError('Evidence output must be outside monitored inputs')
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open('x', encoding='utf-8') as stream:
+        json.dump(value, stream, indent=2)
+        stream.write('\n')
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='command', required=True)
+    capture = commands.add_parser('capture')
+    capture.add_argument('root', type=Path)
+    capture.add_argument('output', type=Path)
+    capture.add_argument('--watch', action='append', default=[], metavar='LABEL=FILE')
+    check = commands.add_parser('check')
+    check.add_argument('before', type=Path)
+    check.add_argument('output', type=Path)
+    args = parser.parse_args()
+    if args.command == 'capture':
+        root = args.root.resolve()
+        watched = {}
+        for item in args.watch:
+            label, separator, path = item.partition('=')
+            if not label or not separator or label in watched:
+                parser.error('--watch requires a unique LABEL=FILE')
+            watched[label] = str(Path(path).resolve())
+        snapshot = _snapshot(root, watched)
+        _save(args.output, root, watched, snapshot)
+        return 0 if snapshot['directory_present'] else 1
+    before = json.loads(args.before.read_text(encoding='utf-8'))
+    root = Path(before['root'])
+    watched = {name: entry['path'] for name, entry in before['watched'].items()}
+    try:
+        after = _snapshot(root, watched)
+        unchanged = before['directory_present'] and after['directory_present'] and all(
+            before[key] == after[key] for key in ('root', 'files', 'watched'))
+        report = {'before': before, 'after': after, 'unchanged': unchanged}
+    except OSError as error:
+        report = {'before': before, 'after': None, 'unchanged': False, 'error': type(error).__name__}
+    _save(args.output, root, watched, report)
+    print('PASS' if report['unchanged'] else 'FAIL')
+    return 0 if report['unchanged'] else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

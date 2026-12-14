@@ -41,6 +41,22 @@ Traces, artefacts and source fingerprints go to ignored `trial-results/`. `resul
 
 Exit 0 requires every trial to pass, fresh checks, terminal result text and unchanged source.
 
+## Native host integrity evidence
+
+A native host driver MUST save pre-trial and post-trial hashes outside the fixture.
+It MUST run the checker in its `finally` path after the child stops, before grading or fixture cleanup.
+The checker saves the post-trial comparison before returning pass or failure; existing evidence files remain untouched.
+
+```text
+python tools/check_trial_integrity.py capture FIXTURE EVIDENCE/before.json --watch client-state=SETTINGS_FILE
+python tools/check_trial_integrity.py check EVIDENCE/before.json EVIDENCE/after.json
+```
+
+`--watch` MAY name additional files; snapshots store hashes, not file contents.
+The driver MUST NOT watch authentication files or treat later missing fixtures as proof of trial-time mutation.
+Missing post-trial evidence MUST remain unverified; current files MUST NOT reconstruct a historical pass.
+These offline commands do not start an agent or authorise a live trial.
+
 ## Results (2026-11-29, 1.6.2 grader)
 
 Skill SHA-256 `57154836…` (unchanged since 1.6.1), evaluator `183f90c7…`, one host, agy 1.5.20, Claude Code 2.1.332.

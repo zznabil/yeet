@@ -436,5 +436,62 @@ class OracleChecks(unittest.TestCase):
                             evaluator.one_shot(root)
 
 
+class TrialIntegrityChecks(unittest.TestCase):
+    def test_real_checker_persists_clean_changed_and_missing_inputs(self):
+        checker = Path(__file__).with_name('check_trial_integrity.py')
+        for case in ('clean', 'changed', 'missing-file', 'missing-root', 'added',
+                     'watched-changed', 'watched-missing', 'missing-before'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                base = Path(folder)
+                root = base / 'fixture'
+                root.mkdir()
+                source = root / 'input.json'
+                source.write_text('original', encoding='utf-8')
+                watched = base / 'client-state.json'
+                watched.write_text('original', encoding='utf-8')
+                before = base / 'before.json'
+                after = base / 'after.json'
+                if case == 'missing-before':
+                    shutil.rmtree(root)
+                capture = subprocess.run([sys.executable, str(checker), 'capture', str(root), str(before),
+                                          '--watch', f'client-state={watched}'],
+                                         capture_output=True, text=True, timeout=5)
+                self.assertEqual(capture.returncode, 1 if case == 'missing-before' else 0, capture.stderr)
+                original = before.read_bytes()
+                if case == 'changed':
+                    source.write_text('changed', encoding='utf-8')
+                elif case == 'missing-file':
+                    source.unlink()
+                elif case == 'missing-root':
+                    shutil.rmtree(root)
+                elif case == 'added':
+                    (root / 'unexpected.txt').write_text('new', encoding='utf-8')
+                elif case == 'watched-changed':
+                    watched.write_text('changed', encoding='utf-8')
+                elif case == 'watched-missing':
+                    watched.unlink()
+                result = subprocess.run([sys.executable, str(checker), 'check', str(before), str(after)],
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 0 if case == 'clean' else 1, result.stderr)
+                report = json.loads(after.read_text(encoding='utf-8'))
+                self.assertEqual(report['unchanged'], case == 'clean')
+                self.assertEqual(report['before'], json.loads(original))
+                self.assertIn('captured_at', report['after'])
+                if case in ('missing-root', 'missing-before'):
+                    self.assertFalse(report['after']['directory_present'])
+                if case == 'missing-file':
+                    self.assertEqual(report['after']['files'], {})
+                if case == 'changed':
+                    self.assertNotEqual(report['before']['files'], report['after']['files'])
+                if case.startswith('watched-'):
+                    self.assertNotEqual(report['before']['watched'], report['after']['watched'])
+                self.assertEqual(before.read_bytes(), original)
+                saved = after.read_bytes()
+                collision = subprocess.run([sys.executable, str(checker), 'check', str(before), str(after)],
+                                           capture_output=True, text=True, timeout=5)
+                self.assertNotEqual(collision.returncode, 0)
+                self.assertEqual(after.read_bytes(), saved)
+
+
 if __name__ == '__main__':
     unittest.main()
