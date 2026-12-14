@@ -274,7 +274,7 @@ class OracleChecks(unittest.TestCase):
                     ('scope strength', 'MUST NOT add unrelated work', 'SHOULD NOT add unrelated work'),
                     ('silent narrowing', 'or silently narrow the outcome', ''),
                     ('scope', 'establish the outcome, scope,', 'establish the outcome,'),
-                    ('plan-only', 'honour question-only, plan-only', 'honour question-only'),
+                    ('plan-only', 'MUST honour question-only, plan-only', 'MUST honour question-only'),
                     ('secret protection', 'protect secrets', 'retain secrets'),
                     ('native reasoning', 'native reasoning', 'prescribed reasoning'),
                     *(('preserve ' + duty, duty, '') for duty in (
