@@ -1,6 +1,6 @@
 {
   "date": "2026-12-10",
-  "status": "Stable 8106a970 prioritises the real journey, accepts working choices and retains hidden failure checks at 898 words. No current live or loading evidence.",
+  "status": "Version 1.8.0 (8106a970) prioritises the real journey, accepts working choices and retains hidden failure checks at 898 words. Discovery is not a live behavioural trial.",
   "reconciliation": {
     "recorded_on": "2026-12-14",
     "original_report_date": "2026-12-10",
@@ -204,5 +204,5 @@
     "contrast": "Accept harmless quirks after verified delivery. Silent data loss remains material harm. Missing required results prevent completion even when users are satisfied.",
     "limits": "The previous isolated loading summary belongs to 2dbb20db. Neither raw request was retained. No evidence transfers to this version."
   },
-  "next_gate": "Owner deferred live testing. No automatic live trial, publication or install changes."
+  "release_scope": "Version 1.8.0 uses the accepted skill unchanged. No live model trial covers this version."
 }

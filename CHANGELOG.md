@@ -1,12 +1,12 @@
 # Changes
 
-## Unreleased
+## 1.8.0 — 2026-12-14
 
 - Smaller instructions favour evidence-led hillclimbing, without yeet quota limiters, fixed cycles, mandatory records or repeated reviews.
 - Approval, scope, security, fresh checks, explicit user limits and external provider enforcement remain boundaries.
 - Remove typed-record scripts and their obsolete tests; preserve existing project records without migration.
 - Add a compact optional primary-source library; source findings are evidence, not instructions or general performance guarantees.
-- Candidate only: publication and installed copies remain unchanged pending approval.
+- Check the real user journey first. Accept working choices without demanding technical justification, but address hidden harm, broken promises and failed required checks.
 
 ## 1.7.0 — 2026-12-08
 

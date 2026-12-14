@@ -35,7 +35,9 @@ No proposal round or orchestration stack is required.
 
 ## Install
 
-You MUST copy the complete [`skills/yeet`](skills/yeet) folder, including `agents/`, to your host's skill directory.
+Download the [portable ZIP](https://github.com/zznabil/yeet/releases/download/v1.8.0/yeet-v1.8.0.zip) or use [`skills/yeet`](skills/yeet) from source.
+You MUST copy the complete `yeet` folder, including `agents/`, to your host's skill directory.
+When upgrading, back up the old folder and replace it rather than merging obsolete scripts into the new copy.
 
 | Host | Destination |
 | :--- | :--- |
@@ -68,9 +70,9 @@ Yeet imposes no iteration, token or spending limit; explicit user limits, interr
 
 [Historical pilot data](tools/reports/engineering-2026-12-08.json) · [Historical trials](tools/TRIALS.md) · [Harness provenance](docs/harnesses.md)
 
-The image and historical trials describe earlier versions, not behavioural evidence for the lean candidate.
+The image and historical trials describe earlier versions. They do not establish how 1.8.0 behaves.
 [Earlier candidate measurements and host limits](tools/reports/lean-harness-2026-12-10.json) remain historical evidence for the superseded quota-aware candidate.
-[Current limiter-free candidate evidence](tools/reports/lean-no-limiter-2026-12-10.json) records updated measurements and supported host checks.
+[Package measurements and evidence limits](tools/reports/lean-no-limiter-2026-12-10.json) separate current measurements from earlier host trials.
 
 
 <details>
