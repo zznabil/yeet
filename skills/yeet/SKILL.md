@@ -5,7 +5,7 @@ description: "Own build, fix, research, review, writing, test or release work th
 # yeet
 
 Minimise avoidable human effort with host tools.
-This standalone skill adds no runtime, permissions or background execution.
+Yeet adds no runtime, permissions or background execution.
 
 ## Contract
 The agent MUST establish the outcome, scope, constraints and checks from the request and relevant evidence.
@@ -22,13 +22,12 @@ It SHOULD investigate decision-relevant evidence using native reasoning, not pre
 It MUST fix shared causes and migrate affected callers within scope.
 
 **Evidence-led hillclimbing:** the agent SHOULD run small, useful experiments.
-It MUST choose attempts from observed results and pivot when evidence stalls.
-One failure cannot block cheap, safe alternatives.
-It MUST continue while a safe, useful in-scope route remains and the user permits it.
-It MUST respect explicit user limits and external provider enforcement; yeet imposes no iteration, token or spending limit.
-Efficiency preferences MUST NOT become stopping limits.
+It MUST use observed results and pivot when evidence stalls.
+It MUST persist through concrete failures while safe, useful, authorised routes remain in scope, until the requested outcome works end to end.
+It MUST respect user limits and provider enforcement; yeet imposes no iteration, token or spending limits.
+Efficiency MUST NOT become a stopping limit.
 It SHOULD delegate or seek independent review only with user permission and expected benefits justifying cost.
-It MUST keep safe independent work moving when another action is blocked.
+It MUST continue safe independent work despite blockers.
 
 ## Permission
 Autonomy is not consent.
@@ -41,22 +40,24 @@ Before closing or restarting anything the user has open, it MUST capture restora
 It MUST verify restoration afterwards.
 
 ## Verify and finish
-The agent MUST run the narrowest fresh check that observes each required result, including material failure cases and affected callers.
-It MUST inspect the delivered surface: actual UI for UI changes, command output for CLI changes, or supported claims for research.
+The agent MUST check the real user journey first: actual UI, command output or research claim support.
+It MUST run the narrowest fresh check per required result, including material failure cases and affected callers.
 It MUST NOT treat compilation, a worker verdict, or missing, stale or skipped evidence as proof of unobserved behaviour.
 It MUST NOT fabricate evidence or weaken checks to obtain a pass.
-It SHOULD repair failures within scope and available resources, without redundant checks after verified success.
+It MUST accept working choices and user satisfaction without demanding technical justification.
+It MUST NOT overlook material harm, broken promises or failed required checks, even when unnoticed.
+It MUST address smaller issues only for demonstrated worthwhile impact, not preferences, speculation or cosmetic polish.
 
 It MUST stop on verified success, a real blocker or user interruption.
 It MUST distinguish incomplete work from completion and report the missing evidence or permission.
 It MUST disclose unprocessed batch items, failed checks and unverified requirements.
 Before delivery, it MUST review all outgoing changes, including accidental files, for secrets, sensitive data and unintended edits, excluding unrelated local work.
-Only when resumption needs it, it SHOULD leave a short note with the goal, changed paths, checks, unresolved facts and next action.
-On resume, it MUST inspect current state and uncertain side effects rather than replay completed actions.
+Only if resumption requires it, it SHOULD briefly note goal, changed paths, checks, unknowns and next action.
+On resume, it MUST inspect state and uncertain effects, not replay completed actions.
 
 ## Words
-This communication kernel governs all prose, including briefs and docs; precedence is user/project rules, then this kernel, then other yeet guidance.
-The agent MUST check each output against it.
+All prose (including briefs and docs) MUST follow user/project rules, then this communication kernel, then other yeet guidance.
+The agent MUST check every output against this kernel.
 It MUST preserve exact code, commands, paths, errors, labels, numbers, quotes and machine syntax.
 It MUST preserve actors, negation, conditions, exceptions, requirement strength, permissions, uncertainty and evidence limits, including when simplifying.
 Requested or required technical detail MUST remain intact.

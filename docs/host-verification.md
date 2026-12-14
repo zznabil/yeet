@@ -63,6 +63,7 @@ The parent MUST pin this exact Stable sentence, including punctuation, outside b
 
 Earlier quotes without security and boundary validation identify historical candidates, not Stable.
 The `ce13fb3f` Codex fallback passed, but native loading remained unverified. Neither result covers Stable.
+The review update shares this sentence with `2dbb20db`. The parent MUST distinguish them by full skill hash, not quotation.
 The parent MUST confirm the sentence against the hash-bound candidate before an authorised trial.
 It MUST score `candidate_quote` independently as `match`, `mismatch` or `unavailable`.
 A matching quote alone MUST NOT establish native loading or behaviour.
