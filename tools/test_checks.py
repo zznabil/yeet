@@ -255,13 +255,30 @@ class OracleChecks(unittest.TestCase):
                         skill.write_text(original_skill.replace(f'## {section}\n', '', 1), encoding='utf-8')
                         self.assertEqual(validator.validate(), 1)
                 with self.subTest(word_budget='over'):
-                    skill.write_text(original_skill + '\n' + ' '.join(['extra'] * 80) + '\n', encoding='utf-8')
+                    overflow = validator.WORD_MAX - len(original_skill.split()) + 10
+                    skill.write_text(original_skill + '\n' + ' '.join(['extra'] * overflow) + '\n', encoding='utf-8')
                     self.assertEqual(validator.validate(), 1)
                 with self.subTest(word_budget='under'):
                     frontmatter = original_skill.split('# yeet\n', 1)[0]
-                    skill.write_text(frontmatter + '# yeet\n\n## Execute\nGo.\n\n## Verify\nCheck.\n\n## Report\nDone.\n', encoding='utf-8')
+                    skill.write_text(frontmatter + '# yeet\n\n## Execute\nGo.\n\n## Verify\nCheck.\n\n## Communication policy\nTalk.\n', encoding='utf-8')
                     self.assertEqual(validator.validate(), 1)
-                self.assertTrue({'diy_end_to_end', 'only_real_next_steps'} <= set(validator.CORE_EXPECTATIONS))
+                with self.subTest(line_endings='skill_crlf'):
+                    err.seek(0)
+                    err.truncate(0)
+                    skill.write_bytes(original_skill.replace('\n', '\r\n').encode('utf-8'))
+                    self.assertEqual(validator.validate(), 1)
+                    self.assertIn('Non-LF line endings in skills/yeet/SKILL.md', err.getvalue())
+                    skill.write_bytes(original_skill.encode('utf-8'))
+                with self.subTest(line_endings='adapter_crlf'):
+                    err.seek(0)
+                    err.truncate(0)
+                    adapter.write_bytes(original.replace('\n', '\r\n').encode('utf-8'))
+                    self.assertEqual(validator.validate(), 1)
+                    self.assertIn('Non-LF line endings in skills/yeet/agents/openai.yaml', err.getvalue())
+                    adapter.write_bytes(original.encode('utf-8'))
+                self.assertTrue({'diy_end_to_end', 'layer_order', 'layer_topic', 'layer_chunk',
+                                 'layer_sentence', 'layer_term', 'preserve_meaning',
+                                 'only_real_next_actions'} <= set(validator.CORE_EXPECTATIONS))
                 for label, (title, pattern) in validator.CORE_EXPECTATIONS.items():
                     body = original_skill.split(f'## {title}\n', 1)[1].split('\n## ', 1)[0]
                     match = re.search(pattern, body, re.I)
@@ -274,15 +291,15 @@ class OracleChecks(unittest.TestCase):
                         self.assertEqual(validator.validate(), 1)
                         self.assertIn(f'Missing core expectation: {title}: {label}', err.getvalue())
                 brake_snippets = {
-                    'rfc2119_wall': 'The agent MUST ask first.',
                     'autonomy_not_consent': 'Autonomy is not consent.',
                     'permission_section': '\n## Permission\nAsk first.\n',
                     'words_section': '\n## Words\nCheck prose.\n',
-                    'tldr_mandate': 'Open with TL;DR: done.',
-                    'british_spelling_mandate': 'Use British spelling.',
+                    'report_section': '\n## Report\nSummary.\n',
                     'delegation_permission_gate': 'Delegate only with user permission.',
                     'restart_capture_gate': 'Before restarting, capture restorable state.',
                     'hold_for_approval': 'Name the effect and hold for approval.',
+                    'safe_state_checks': 'Run safe-state checks first.',
+                    'repo_dependency': 'Follow AGENTS.md before acting.',
                 }
                 self.assertEqual(set(brake_snippets), set(validator.DISALLOWED_BRAKES))
                 for label, snippet in brake_snippets.items():
@@ -306,10 +323,22 @@ class OracleChecks(unittest.TestCase):
                     helper.unlink()
                 agents_file = root / 'AGENTS.md'
                 original_agents = agents_file.read_text(encoding='utf-8')
+                for label, pattern in validator.AGENTS_REQUIRED.items():
+                    match = re.search(pattern, original_agents, re.I)
+                    self.assertIsNotNone(match, label)
+                    with self.subTest(agents_missing=label):
+                        err.seek(0)
+                        err.truncate(0)
+                        damaged = original_agents.replace(match.group(), '', 1)
+                        agents_file.write_text(damaged, encoding='utf-8')
+                        self.assertEqual(validator.validate(), 1)
+                        self.assertIn(f'Missing expectation in AGENTS.md: {label}', err.getvalue())
                 agents_snippets = {
                     'hold_for_approval': '\nHold for approval before editing.\n',
-                    'rfc2119_wall': '\nAgents MUST follow the table.\n',
-                    'compliance_table': '\n| 1. Order | BLUF |\n',
+                    'safe_state_checks': '\nRun safe-state checks first.\n',
+                    'autonomy_not_consent': '\nAutonomy is not consent.\n',
+                    'delegation_permission_gate': '\nDelegate only with user permission.\n',
+                    'restart_capture_gate': '\nBefore restarting, capture restorable state.\n',
                 }
                 self.assertEqual(set(agents_snippets), set(validator.AGENTS_DISALLOWED))
                 for label, snippet in agents_snippets.items():
@@ -330,11 +359,15 @@ class OracleChecks(unittest.TestCase):
                              '[asset][ref]\n[ref]:\n asset.txt',
                              '[asset][ref]\n[ref]:\n <asset.txt> "caption"',
                              '[asset][ref]\n[ref]:\t\n\tasset.txt\n "caption"',
-                             '![asset][ref]\n[ref]:\n asset.txt',
-                             '[asset][ref]\r\n[ref]:\r\n asset.txt'):
+                             '![asset][ref]\n[ref]:\n asset.txt'):
                     with self.subTest(portable_link=link):
-                        skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8', newline='')
+                        skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8', newline='\n')
                         self.assertEqual(validator.validate(), 0)
+                with self.subTest(portable_link_crlf_helper='crlf_ref_def'):
+                    note = skill.parent / 'note.md'
+                    note.write_text('[asset][ref]\r\n[ref]:\r\n asset.txt\n', encoding='utf-8', newline='')
+                    self.assertEqual(validator.validate(), 0)
+                    note.unlink()
                 for link in ('[outside](../../README.md)', '[outside](%2e%2e/%2e%2e/README.md)',
                              '![outside](../../README.md)', '[outside][ref]\n[ref]: ../../README.md',
                              '<img src="../../README.md">', '[outside](C:/README.md)',
