@@ -20,7 +20,7 @@ yeet trusts frontier models' judgment and the host harness's own permissions and
 
 ## Install
 
-Use [`skills/yeet`](skills/yeet) directly from source, or download the latest published release ([v1.8.0 ZIP](https://github.com/zznabil/yeet/releases/download/v1.8.0/yeet-v1.8.0.zip)).
+Use [`skills/yeet`](skills/yeet) directly from source, or download the latest published release ([v2.0.0 ZIP](https://github.com/zznabil/yeet/releases/download/v2.0.0/yeet-v2.0.0.zip)).
 Copy the complete `yeet` folder, including `agents/`, to your host's skill directory.
 When upgrading, back up the old folder and replace it cleanly rather than merging stale files into the new copy.
 

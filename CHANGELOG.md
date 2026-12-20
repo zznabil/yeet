@@ -1,5 +1,14 @@
 # Changes
 
+## 2.0.0 — 2026-12-20
+
+- Rewrite `skills/yeet/SKILL.md` for autonomy-first, DIY end-to-end execution (898 -> 335 words).
+- Remove the RFC 2119 directive wall, redundant approval/reconfirmation/delegation/restart brakes, and the `Words` self-audit table; let the host harness own permissions and sandboxing.
+- Make DIY end-to-end work explicit (use available tools directly instead of handing back checklists, commands, clicks, or checks to run) and pause only when genuinely blocked on user-only secrets/logins/2FA or unasked irreversible harm.
+- Keep honest verification against real output/UI/tests, explicit question-only/plan-only/read-only limits, and concise reporting (mentioning next steps only when something genuinely waits on the user).
+- Align `AGENTS.md`, `README.md`, `tools/validate_skill.py`, and `tools/test_checks.py` with the autonomy-first contract.
+- No live model trial covers 2.0.0 yet; historical pilot and trial records remain unchanged.
+
 ## 1.8.0 — 2026-12-14
 
 - Smaller instructions favour evidence-led hillclimbing, without yeet quota limiters, fixed cycles, mandatory records or repeated reviews.
