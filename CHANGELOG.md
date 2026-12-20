@@ -1,5 +1,14 @@
 # Changes
 
+## 2.1.0 — 2026-12-20
+
+- Bundle the rigid five-layer communication policy kernel (`Always active.`, `Order`, `Topic`, `Chunk`, `Sentence`, `Term`, `Read evidence first`, `Verify`, and `Preserve meaning` with British spelling and RFC 2119 requirement keywords) directly into `skills/yeet/SKILL.md` (`335` -> `774` words).
+- Keep the `v2.0.0` autonomy-first, DIY end-to-end execution rules unchanged with zero approval, reconfirmation, delegation, or restart brakes; the host harness owns permissions and sandboxing.
+- Replace `## Report` with the kernel's `TL;DR` / body / `Next` sequence (`you` or `agent` owners, or `Next: none` with no invented user homework) and remove duplicate wording.
+- Align `AGENTS.md` with the same five-layer communication policy and `Execute autonomously (DIY e2e)` rule alongside the repository rules.
+- Update `README.md` (v2.1.0 ZIP link and concise summary), `tools/validate_skill.py`, and `tools/test_checks.py` to enforce both halves of the contract, LF endings on shipped files, and the absence of old brakes.
+- No live model trial covers 2.1.0 yet; historical pilot and trial records remain unchanged.
+
 ## 2.0.0 — 2026-12-20
 
 - Rewrite `skills/yeet/SKILL.md` for autonomy-first, DIY end-to-end execution (898 -> 335 words).
