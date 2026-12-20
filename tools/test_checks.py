@@ -240,7 +240,8 @@ class OracleChecks(unittest.TestCase):
                 if path.is_file():
                     shutil.copy2(path, root / path.name)
             shutil.copytree(validator.ROOT / '.github', root / '.github')
-            with patch.object(validator, 'ROOT', root), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            err = io.StringIO()
+            with patch.object(validator, 'ROOT', root), redirect_stdout(io.StringIO()), redirect_stderr(err):
                 self.assertEqual(validator.validate(), 0)
                 adapter = root / 'skills/yeet/agents/openai.yaml'
                 original = adapter.read_text(encoding='utf-8')
@@ -249,62 +250,76 @@ class OracleChecks(unittest.TestCase):
                 adapter.write_text(original, encoding='utf-8')
                 skill = root / 'skills/yeet/SKILL.md'
                 original_skill = skill.read_text(encoding='utf-8')
-                skill.write_text(original_skill.replace('## Permission\n', ''), encoding='utf-8')
-                self.assertEqual(validator.validate(), 1)
-                permission = original_skill.split('## Permission\n', 1)[1].split('\n## ', 1)[0]
-                for coverage in validator.REQUIRED['Permission']:
-                    with self.subTest(missing_permission_coverage=coverage):
-                        incomplete = original_skill.replace(permission, permission.replace(coverage, ''))
-                        skill.write_text(incomplete, encoding='utf-8')
+                for section in validator.REQUIRED_SECTIONS:
+                    with self.subTest(missing_section=section):
+                        skill.write_text(original_skill.replace(f'## {section}\n', '', 1), encoding='utf-8')
                         self.assertEqual(validator.validate(), 1)
-                for label, (title, pattern) in validator.PROTECTIONS.items():
+                with self.subTest(word_budget='over'):
+                    skill.write_text(original_skill + '\n' + ' '.join(['extra'] * 80) + '\n', encoding='utf-8')
+                    self.assertEqual(validator.validate(), 1)
+                with self.subTest(word_budget='under'):
+                    frontmatter = original_skill.split('# yeet\n', 1)[0]
+                    skill.write_text(frontmatter + '# yeet\n\n## Execute\nGo.\n\n## Verify\nCheck.\n\n## Report\nDone.\n', encoding='utf-8')
+                    self.assertEqual(validator.validate(), 1)
+                self.assertTrue({'diy_end_to_end', 'only_real_next_steps'} <= set(validator.CORE_EXPECTATIONS))
+                for label, (title, pattern) in validator.CORE_EXPECTATIONS.items():
                     body = original_skill.split(f'## {title}\n', 1)[1].split('\n## ', 1)[0]
                     match = re.search(pattern, body, re.I)
                     self.assertIsNotNone(match, label)
-                    protected = match.group()
-                    weakened = protected.replace('SHOULD', 'MAY').replace('MUST', 'SHOULD').replace(
-                        'not authority', 'also authority').replace('every required outcome', 'some outcomes')
-                    self.assertNotEqual(protected, weakened, label)
-                    for replacement in ('', weakened):
-                        with self.subTest(protection=label, replacement=replacement):
-                            damaged = body.replace(protected, replacement, 1)
-                            skill.write_text(original_skill.replace(body, damaged, 1), encoding='utf-8')
-                            self.assertEqual(validator.validate(), 1)
-                for label, old, new in (
-                    ('scope strength', 'MUST NOT add unrelated work', 'SHOULD NOT add unrelated work'),
-                    ('silent narrowing', 'or silently narrow the outcome', ''),
-                    ('scope', 'establish the outcome, scope,', 'establish the outcome,'),
-                    ('plan-only', 'MUST honour question-only, plan-only', 'MUST honour question-only'),
-                    ('secret protection', 'protect secrets', 'retain secrets'),
-                    ('native reasoning', 'native reasoning', 'prescribed reasoning'),
-                    *(('preserve ' + duty, duty, '') for duty in (
-                        'security, ', 'boundary validation, ', 'interfaces, ', 'data, ',
-                        'accessibility, ', 'error handling and ', ' and recovery;')),
-                    *(('approval for ' + trigger, trigger, '') for trigger in (
-                        'destructive, ', 'irreversible, ', 'costly, ', 'sensitive, ', 'external or ', 'production ')),
-                    ('exact grants', 'honour exact prior grants', 'ignore exact prior grants'),
-                    ('meaning', 'negation, ', ''),
-                    ('exceptions', 'exceptions, ', ''),
-                    ('incomplete reporting', 'and report the missing evidence or permission', ''),
-                    ('current evidence', 'current passing evidence', 'passing evidence'),
-                    ('passing evidence', 'current passing evidence', 'current evidence'),
-                    ('satisfied user', 'without demanding technical justification', 'only with technical justification'),
-                    ('harmless quirks', 'only for demonstrated worthwhile impact', 'for neatness'),
-                    ('silent data loss', 'material harm, broken promises', 'broken promises'),
-                    ('unnoticed failure', 'even when unnoticed', 'only when reported'),
-                    ('incomplete delivery', 'or failed required checks', ''),
-                    ('partial success', 'stop on verified success', 'stop on partial success'),
-                    ('end-to-end outcome', 'works end to end', 'compiles'),
-                    ('exact-target approval strength', 'MUST check the exact target', 'SHOULD check the exact target'),
-                    ('failed-check disclosure', 'It MUST disclose unprocessed batch items, failed checks and unverified requirements.\n', ''),
-                    ('outgoing secrets review', 'for secrets, sensitive data and unintended edits', 'for formatting'),
-                ):
-                    with self.subTest(critical_regression=label):
-                        self.assertIn(old, original_skill)
-                        skill.write_text(original_skill.replace(old, new, 1), encoding='utf-8')
+                    with self.subTest(missing_core_expectation=label):
+                        err.seek(0)
+                        err.truncate(0)
+                        damaged = body.replace(match.group(), '', 1)
+                        skill.write_text(original_skill.replace(body, damaged, 1), encoding='utf-8')
                         self.assertEqual(validator.validate(), 1)
-                # Link cases need budget headroom without removing any policy protection.
-                link_skill = original_skill.replace('Minimise avoidable human effort with host tools.\n', '')
+                        self.assertIn(f'Missing core expectation: {title}: {label}', err.getvalue())
+                brake_snippets = {
+                    'rfc2119_wall': 'The agent MUST ask first.',
+                    'autonomy_not_consent': 'Autonomy is not consent.',
+                    'permission_section': '\n## Permission\nAsk first.\n',
+                    'words_section': '\n## Words\nCheck prose.\n',
+                    'tldr_mandate': 'Open with TL;DR: done.',
+                    'british_spelling_mandate': 'Use British spelling.',
+                    'delegation_permission_gate': 'Delegate only with user permission.',
+                    'restart_capture_gate': 'Before restarting, capture restorable state.',
+                    'hold_for_approval': 'Name the effect and hold for approval.',
+                }
+                self.assertEqual(set(brake_snippets), set(validator.DISALLOWED_BRAKES))
+                for label, snippet in brake_snippets.items():
+                    with self.subTest(disallowed_brake=label):
+                        err.seek(0)
+                        err.truncate(0)
+                        skill.write_text(original_skill + '\n' + snippet + '\n', encoding='utf-8')
+                        self.assertEqual(validator.validate(), 1)
+                        self.assertIn(f'Disallowed brake in SKILL.md: {label}', err.getvalue())
+                skill.write_text(original_skill, encoding='utf-8')
+                with self.subTest(obsolete_script='scripts_dir'):
+                    obsolete = skill.parent / 'scripts/check_record.py'
+                    obsolete.parent.mkdir(parents=True)
+                    obsolete.write_text('pass\n', encoding='utf-8')
+                    self.assertEqual(validator.validate(), 1)
+                    shutil.rmtree(obsolete.parent)
+                with self.subTest(obsolete_script='python_file'):
+                    helper = skill.parent / 'helper.py'
+                    helper.write_text('pass\n', encoding='utf-8')
+                    self.assertEqual(validator.validate(), 1)
+                    helper.unlink()
+                agents_file = root / 'AGENTS.md'
+                original_agents = agents_file.read_text(encoding='utf-8')
+                agents_snippets = {
+                    'hold_for_approval': '\nHold for approval before editing.\n',
+                    'rfc2119_wall': '\nAgents MUST follow the table.\n',
+                    'compliance_table': '\n| 1. Order | BLUF |\n',
+                }
+                self.assertEqual(set(agents_snippets), set(validator.AGENTS_DISALLOWED))
+                for label, snippet in agents_snippets.items():
+                    with self.subTest(agents_disallowed=label):
+                        err.seek(0)
+                        err.truncate(0)
+                        agents_file.write_text(original_agents + snippet, encoding='utf-8')
+                        self.assertEqual(validator.validate(), 1)
+                        self.assertIn(f'Disallowed brake in AGENTS.md: {label}', err.getvalue())
+                agents_file.write_text(original_agents, encoding='utf-8')
                 (skill.parent / 'asset.txt').write_text('portable fixture', encoding='utf-8')
                 for link in ('[asset](asset.txt)', '![asset](asset.txt)', '[site](https://example.invalid/)',
                              '[asset](asset.txt "caption")', "[asset](asset.txt 'caption')",
@@ -318,7 +333,7 @@ class OracleChecks(unittest.TestCase):
                              '![asset][ref]\n[ref]:\n asset.txt',
                              '[asset][ref]\r\n[ref]:\r\n asset.txt'):
                     with self.subTest(portable_link=link):
-                        skill.write_text(link_skill + '\n' + link + '\n', encoding='utf-8', newline='')
+                        skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8', newline='')
                         self.assertEqual(validator.validate(), 0)
                 for link in ('[outside](../../README.md)', '[outside](%2e%2e/%2e%2e/README.md)',
                              '![outside](../../README.md)', '[outside][ref]\n[ref]: ../../README.md',
@@ -337,7 +352,7 @@ class OracleChecks(unittest.TestCase):
                              '![outside][ref]\n[ref]:\n ../../README.md',
                              '[outside][ref]\r\n[ref]:\r\n ../../README.md'):
                     with self.subTest(escaping_link=link):
-                        skill.write_text(link_skill + '\n' + link + '\n', encoding='utf-8', newline='')
+                        skill.write_text(original_skill + '\n' + link + '\n', encoding='utf-8', newline='')
                         self.assertEqual(validator.validate(), 1)
 
     def test_boundary_change_invalidates_passing_trial_evidence(self):
