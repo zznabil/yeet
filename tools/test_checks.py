@@ -240,7 +240,8 @@ class OracleChecks(unittest.TestCase):
                 if path.is_file():
                     shutil.copy2(path, root / path.name)
             shutil.copytree(validator.ROOT / '.github', root / '.github')
-            with patch.object(validator, 'ROOT', root), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            err = io.StringIO()
+            with patch.object(validator, 'ROOT', root), redirect_stdout(io.StringIO()), redirect_stderr(err):
                 self.assertEqual(validator.validate(), 0)
                 adapter = root / 'skills/yeet/agents/openai.yaml'
                 original = adapter.read_text(encoding='utf-8')
@@ -260,14 +261,18 @@ class OracleChecks(unittest.TestCase):
                     frontmatter = original_skill.split('# yeet\n', 1)[0]
                     skill.write_text(frontmatter + '# yeet\n\n## Execute\nGo.\n\n## Verify\nCheck.\n\n## Report\nDone.\n', encoding='utf-8')
                     self.assertEqual(validator.validate(), 1)
+                self.assertTrue({'diy_end_to_end', 'only_real_next_steps'} <= set(validator.CORE_EXPECTATIONS))
                 for label, (title, pattern) in validator.CORE_EXPECTATIONS.items():
                     body = original_skill.split(f'## {title}\n', 1)[1].split('\n## ', 1)[0]
                     match = re.search(pattern, body, re.I)
                     self.assertIsNotNone(match, label)
                     with self.subTest(missing_core_expectation=label):
+                        err.seek(0)
+                        err.truncate(0)
                         damaged = body.replace(match.group(), '', 1)
                         skill.write_text(original_skill.replace(body, damaged, 1), encoding='utf-8')
                         self.assertEqual(validator.validate(), 1)
+                        self.assertIn(f'Missing core expectation: {title}: {label}', err.getvalue())
                 brake_snippets = {
                     'rfc2119_wall': 'The agent MUST ask first.',
                     'autonomy_not_consent': 'Autonomy is not consent.',
@@ -282,8 +287,11 @@ class OracleChecks(unittest.TestCase):
                 self.assertEqual(set(brake_snippets), set(validator.DISALLOWED_BRAKES))
                 for label, snippet in brake_snippets.items():
                     with self.subTest(disallowed_brake=label):
+                        err.seek(0)
+                        err.truncate(0)
                         skill.write_text(original_skill + '\n' + snippet + '\n', encoding='utf-8')
                         self.assertEqual(validator.validate(), 1)
+                        self.assertIn(f'Disallowed brake in SKILL.md: {label}', err.getvalue())
                 skill.write_text(original_skill, encoding='utf-8')
                 with self.subTest(obsolete_script='scripts_dir'):
                     obsolete = skill.parent / 'scripts/check_record.py'
@@ -306,8 +314,11 @@ class OracleChecks(unittest.TestCase):
                 self.assertEqual(set(agents_snippets), set(validator.AGENTS_DISALLOWED))
                 for label, snippet in agents_snippets.items():
                     with self.subTest(agents_disallowed=label):
+                        err.seek(0)
+                        err.truncate(0)
                         agents_file.write_text(original_agents + snippet, encoding='utf-8')
                         self.assertEqual(validator.validate(), 1)
+                        self.assertIn(f'Disallowed brake in AGENTS.md: {label}', err.getvalue())
                 agents_file.write_text(original_agents, encoding='utf-8')
                 (skill.parent / 'asset.txt').write_text('portable fixture', encoding='utf-8')
                 for link in ('[asset](asset.txt)', '![asset](asset.txt)', '[site](https://example.invalid/)',
