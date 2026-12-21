@@ -1,5 +1,12 @@
 # Changes
 
+## 2.2.0 — 2026-12-21
+
+- Remove explicit blocker-pause (`Real blockers only`, secrets/logins/2FA/irreversible-harm list) and stop-condition (`Stop once verified or genuinely blocked`) guardrails from `skills/yeet/SKILL.md` (`774` -> `745` words).
+- Combine outcome-led frontier common sense with high-autonomy persistence and improvisation (`Persist and adapt`); the host harness owns permissions and sandboxing.
+- Align `AGENTS.md`, `README.md` (v2.2.0 ZIP link), `tools/validate_skill.py`, and `tools/test_checks.py` with the guardrail-free autonomy contract.
+- No live model trial covers 2.2.0 yet; historical pilot and trial records remain unchanged.
+
 ## 2.1.0 — 2026-12-20
 
 - Bundle the rigid five-layer communication policy kernel (`Always active.`, `Order`, `Topic`, `Chunk`, `Sentence`, `Term`, `Read evidence first`, `Verify`, and `Preserve meaning` with British spelling and RFC 2119 requirement keywords) directly into `skills/yeet/SKILL.md` (`335` -> `774` words).

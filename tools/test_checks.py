@@ -299,6 +299,7 @@ class OracleChecks(unittest.TestCase):
                     'restart_capture_gate': 'Before restarting, capture restorable state.',
                     'hold_for_approval': 'Name the effect and hold for approval.',
                     'safe_state_checks': 'Run safe-state checks first.',
+                    'blocker_pause_gate': 'Stop once verified or genuinely blocked.',
                     'repo_dependency': 'Follow AGENTS.md before acting.',
                 }
                 self.assertEqual(set(brake_snippets), set(validator.DISALLOWED_BRAKES))

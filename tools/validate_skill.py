@@ -14,18 +14,17 @@ REQUIRED_SECTIONS = ('Execute', 'Verify', 'Communication policy')
 
 CORE_EXPECTATIONS = {
     'diy_end_to_end': ('Execute', r"\bdo it yourself\b.*\b(?:do not|don't) hand the user\b"),
-    'no_reconfirm_brakes': ('Execute', r'\breconfirm scope\b.*\bnormal reversible work\b'),
+    'no_reconfirm_brakes': ('Execute', r'\breconfirm scope\b.*\bsensible defaults\b'),
     'sensible_defaults': ('Execute', r'\bsensible defaults\b.*\bassumptions\b'),
     'explicit_limits': ('Execute', r'\bquestion-only,\s*plan-only,?\s*or read-only\b'),
     'root_causes': ('Execute', r'\broot causes\b.*\baffected callers\b'),
-    'iterate_on_failures': ('Execute', r'\bfailure\b.*\bkeep iterating\b.*\bend to end\b'),
+    'iterate_on_failures': ('Execute', r'\bfailure\b.*\bimprovise\b.*\bkeep iterating\b.*\bend to end\b'),
+    'common_sense_judgment': ('Execute', r'\bjudgment and common sense\b'),
     'host_permissions': ('Execute', r'\bhost harness handle permissions and sandboxing\b'),
-    'genuine_blocker_only': ('Execute', r"\bgenuinely (?:cannot|can't) do yourself\b.*\birreversible harm\b"),
     'real_result': ('Verify', r'\breal UI,\s*command output,\s*tests,\s*or primary sources\b'),
     'fresh_checks': ('Verify', r'\bfresh checks?\b.*\bfinal edit\b'),
     'no_weak_proof': ('Verify', r'\bcompilation,\s*skipped checks,\s*or unverified subagent reports\b'),
     'diff_secrets': ('Verify', r'\bdiff\b.*\bunintended edits\b.*\bsecrets\b'),
-    'stop_verified': ('Verify', r'\bstop once verified\b.*\bgenuinely blocked\b'),
     'always_active': ('Communication policy', r'\*\*Always active\.\*\*.*\bprecedence:\s*user/project rules,\s*then this kernel,\s*then the rest of yeet\b'),
     'layer_order': ('Communication policy', r'\|\s*1\.\s*Order\s*\|.*\*\*TL;DR\*\*.*one sentence:\s*one full stop,\s*25 words max.*\*\*Next\*\*.*`you` or `agent`,\s*or `Next: none`'),
     'layer_topic': ('Communication policy', r'\|\s*2\.\s*Topic\s*\|.*\bDITA\b.*\bDiataxis map\b'),
@@ -47,6 +46,7 @@ DISALLOWED_BRAKES = {
     'restart_capture_gate': (r'\bcapture restorable state\b', re.I),
     'hold_for_approval': (r'\bhold for approval\b', re.I),
     'safe_state_checks': (r'\bsafe-state checks?\b', re.I),
+    'blocker_pause_gate': (r'\breal blockers only\b|\bstop once verified\b', re.I),
     'repo_dependency': (r'\b(?:AGENTS\.md|docs/|tools/)', 0),
 }
 
